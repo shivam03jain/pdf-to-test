@@ -49,7 +49,7 @@ export const chosenGroups = () => groups().filter((group) => testState.questions
 export function home() {
   clearQuestions()
   clearPages()
-  Object.assign(openState, { fromFile: false, attempt: null })
+  Object.assign(openState, { fromFile: false, attempt: null, savedReport: false })
   Object.assign(testState, { questions: [], minutes: null, screen: 'off' })
 }
 
@@ -60,6 +60,7 @@ export function choose(chosen: Group[], minutes: number | null) {
 
 // "I am ready to begin": a fresh attempt on the chosen questions.
 export function begin() {
+  openState.savedReport = false
   testState.startedAt = Date.now()
   testState.endsAt = testState.minutes === null ? null : testState.startedAt + testState.minutes * 60_000
   Object.assign(testState, { current: 0, draft: '', confirming: false, endedAt: 0, timeUp: false })
@@ -82,6 +83,7 @@ export function showReport(attempt: Attempt) {
   const questions = questionIds.map((id) => extractState.questions.find((question) => question.id === id)!)
   const minutes = endsAt === null ? null : Math.round((endsAt - startedAt) / 60_000)
   Object.assign(testState, { questions, minutes, responses, startedAt, endsAt, endedAt, timeUp, screen: 'submitted' })
+  openState.savedReport = true
 }
 
 // Opens question i without saving the current draft.

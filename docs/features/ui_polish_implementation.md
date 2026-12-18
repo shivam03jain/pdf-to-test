@@ -269,6 +269,7 @@ Gotchas
 ## What's left
 - Done after #14 (button copy): report has a "Save your work" card ("Save test file", "Download report (PDF)", each with a visible hint); home button is "Open saved test" with a hint. `.hint` in `app.css` (muted, 6.25:1 on white). No behaviour change.
 - User check E, then one commit for all of #14.
+- Done (after #14): "See last report" hides the "Save your work" card and shows "Retake the test" (goes to Choose test, saved choices pre-filled). Reports of new attempts, retakes included, keep the card. Flag `openState.savedReport`.
 - Trivial, optional: popup title "Answer key needed" still shows after "Answer key complete."; could read "Answer key".
 - Known limit (E4): a header with an unspaced hyphen as separator ("Kinematics-JEE Main") now falls back to "Chapter n".
 - Key popup (user report): with the full 2019 PDF the current rule shows no popup (part A t3 run; #3: every sample question has an answer or a note, the 7 without an answer all have notes). The text the user saw is the split case after adding the key: the popup's first line counts questions without an answer, notes included, and updates live. Fixed by E3.
