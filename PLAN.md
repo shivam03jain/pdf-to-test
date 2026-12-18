@@ -52,7 +52,7 @@ flowchart LR
 | 13 | Report as a generated PDF, with the question pictures ([plan](docs/features/pdf_report_implementation.md)) | Share and print | M | 1d | ₹0 | done (2026-12-19) |
 | 14 | Polish the UI and other small fixes (user, 2026-12-18/19): automatic type run, no questions before the test, key required, Choose test screen, fixed-bottom test layout, PDF tables, warm look ([plan](docs/features/ui_polish_implementation.md)) | The UI looks basic | L | 1–2d | ₹0 | done (2026-12-19) |
 
-**Publishing:** set up, not yet pushed. Live URL: https://shivam03jain.github.io/pdf-to-test/ (`.github/workflows/deploy.yml`)
+**Publishing:** live since 2026-12-19. Live URL: https://shivam03jain.github.io/pdf-to-test/ (`.github/workflows/deploy.yml`)
 
 **Estimate: 11–13 days, against a 14-day deadline. Little slack.**
 
