@@ -84,6 +84,11 @@ a {
 .muted {
   color: var(--muted);
 }
+/* Small line under a button saying what it is for. */
+.hint {
+  font-size: 0.875rem;
+  margin: var(--space-2) 0 0;
+}
 
 [role='alert'] {
   color: var(--wrong);

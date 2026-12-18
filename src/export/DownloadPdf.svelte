@@ -70,5 +70,10 @@
   }
 </script>
 
-<button onclick={download} disabled={disabled || busy}>{busy ? 'Preparing PDF...' : 'Download report (PDF)'}</button>
-<p role="alert">{message}</p>
+<div>
+  <button onclick={download} disabled={disabled || busy} aria-describedby="pdf-hint">{busy ? 'Preparing PDF...' : 'Download report (PDF)'}</button>
+  <p id="pdf-hint" class="muted hint">
+    A printable copy of your score, topics to revise and every question with your answers. To retake the test, use the test file.
+  </p>
+  <p role="alert">{message}</p>
+</div>

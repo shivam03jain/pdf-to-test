@@ -52,9 +52,15 @@
   </section>
   <div class="buttons">
     <button class="primary" onclick={() => (testState.screen = 'setup')} disabled={topicState.running}>New test from this paper</button>
-    <DownloadJson {attempt} disabled={topicState.running} />
-    <DownloadPdf {results} {onlyMissed} disabled={topicState.running} />
   </div>
+  <section class="card">
+    <h2>Save your work</h2>
+    <p class="muted">This site keeps nothing after you close the tab.</p>
+    <div class="save">
+      <DownloadJson {attempt} disabled={topicState.running} />
+      <DownloadPdf {results} {onlyMissed} disabled={topicState.running} />
+    </div>
+  </section>
   <section class="card">
     <h2>Summary</h2>
     <ReportSummary {results} />
@@ -98,6 +104,11 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-bottom: var(--space-4);
+  }
+  .save {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-4);
   }
   .questions-head {
     display: flex;

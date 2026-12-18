@@ -26,5 +26,10 @@
   }
 </script>
 
-<button onclick={download} disabled={disabled || busy}>{busy ? 'Preparing...' : 'Download test (JSON)'}</button>
-<p role="alert">{message}</p>
+<div>
+  <button onclick={download} disabled={disabled || busy} aria-describedby="json-hint">{busy ? 'Preparing...' : 'Save test file'}</button>
+  <p id="json-hint" class="muted hint">
+    Open it later on the home page with "Open saved test" to retake this paper or see this report again. No PDF or AI needed.
+  </p>
+  <p role="alert">{message}</p>
+</div>

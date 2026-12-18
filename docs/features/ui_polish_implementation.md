@@ -267,6 +267,7 @@ Gotchas
 | Real key, real student | not tested (user check E) |
 
 ## What's left
+- Done after #14 (button copy): report has a "Save your work" card ("Save test file", "Download report (PDF)", each with a visible hint); home button is "Open saved test" with a hint. `.hint` in `app.css` (muted, 6.25:1 on white). No behaviour change.
 - User check E, then one commit for all of #14.
 - Trivial, optional: popup title "Answer key needed" still shows after "Answer key complete."; could read "Answer key".
 - Known limit (E4): a header with an unspaced hyphen as separator ("Kinematics-JEE Main") now falls back to "Chapter n".

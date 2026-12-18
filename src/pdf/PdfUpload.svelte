@@ -42,10 +42,11 @@
     </label>
   {/if}
   <label class="file">
-    Open saved test (.json)
+    Open saved test
     <input type="file" accept=".json" onchange={open} disabled={opening} />
   </label>
 </div>
+<p class="muted hint">Took a test here before? Open the test file you saved from your report to retake it or see your last report.</p>
 <p role="alert">{message}</p>
 {#if opening}
   <p class="muted">Opening saved test...</p>
