@@ -2,6 +2,9 @@
   import { keyState } from '../key/key.svelte'
   import type { Question } from './question'
   import StartTest from '../test/StartTest.svelte'
+  import DownloadJson from '../export/DownloadJson.svelte'
+  import { openState } from '../export/open.svelte'
+  import { showReport } from '../test/test.svelte'
   import { aiState, chapterName, extractState, findTypes, THRESHOLD } from './extract.svelte'
 
   const manyChapters = $derived(extractState.questions.some((question) => question.chapter > 1))
@@ -30,12 +33,12 @@
   {#each extractState.warnings as warning}
     <p>{warning}</p>
   {/each}
-  {#if notDone > 0 && !aiState.started}
+  {#if notDone > 0 && !aiState.started && keyState.value}
     <button onclick={() => findTypes(keyState.value)}>Find question types ({notDone} AI requests)</button>
   {/if}
   <p>{aiState.progress}</p>
   <p role="alert">{aiState.message}</p>
-  {#if notDone > 0 && aiState.message && !aiState.running}
+  {#if notDone > 0 && aiState.message && !aiState.running && keyState.value}
     <button onclick={() => findTypes(keyState.value)}>Try again for {notDone} questions ({notDone} AI requests)</button>
   {/if}
   {#if guessed}
@@ -49,6 +52,10 @@
   {/each}
   {#if !aiState.running}
     <StartTest />
+    <DownloadJson attempt={null} />
+    {#if openState.attempt}
+      <button onclick={() => showReport(openState.attempt!)}>See last report</button>
+    {/if}
   {/if}
 {/if}
 
@@ -66,6 +73,6 @@
       ? ''
       : question.typeProbability === null
         ? ' (not sure yet)'
-        : ` (AI, ${Math.round(question.typeProbability * 100)}%, ${aiState.tokens[question.id]} tokens)`}
+        : ` (AI, ${Math.round(question.typeProbability * 100)}%${question.id in aiState.tokens ? `, ${aiState.tokens[question.id]} tokens` : ''})`}
   </p>
 {/each}

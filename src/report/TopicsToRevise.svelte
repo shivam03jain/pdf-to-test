@@ -2,6 +2,7 @@
   import { chapterName, extractState } from '../extract/extract.svelte'
   import type { Question } from '../extract/question'
   import { keyState } from '../key/key.svelte'
+  import { openState } from '../export/open.svelte'
   import { testState } from '../test/test.svelte'
   import { findAllTopics, topicState } from './report.svelte'
   import type { Result } from './score'
@@ -10,6 +11,9 @@
 
   const manyChapters = $derived(extractState.questions.some(({ chapter }) => chapter > 1))
   const scored = testState.questions.filter(({ id }) => results[id] !== 'notScored').length
+  // Opened files: questions without a saved topic, sent only on a click.
+  const noTopic = $derived(testState.questions.filter((question) => question.picture && !question.topic).length)
+  let asked = $state(false)
   const missed = testState.questions.filter(({ id }) => results[id] === 'wrong' || results[id] === 'unattempted')
 
   // Wrong and unattempted questions by topic, most first. "No topic found" goes last, and only once the run is over.
@@ -35,6 +39,15 @@
 </script>
 
 <h2>Topics to revise</h2>
+{#if openState.fromFile && !asked && noTopic > 0}
+  {#if keyState.value}
+    <button onclick={() => ((asked = true), findAllTopics(keyState.value))}>
+      Find topics for {noTopic} questions ({Math.ceil(noTopic / 40)} AI requests)
+    </button>
+  {:else}
+    <p>Topics weren't saved for {noTopic} questions. Add a Gemini key to find them.</p>
+  {/if}
+{/if}
 <p>{topicState.progress}</p>
 <p role="alert">{topicState.message}</p>
 {#if topicState.message && !topicState.running}
@@ -53,6 +66,6 @@
 {/if}
 <ul>
   {#each groups as group}
-    <li><b>{group.topic || 'No topic found'} ({group.questions.length})</b>: {names(group.questions)}</li>
+    <li><b>{group.topic || (topicState.summary ? 'No topic found' : 'No topic yet')} ({group.questions.length})</b>: {names(group.questions)}</li>
   {/each}
 </ul>

@@ -4,8 +4,9 @@ import { chapterNames, cutQuestions, describeQuestions, findWarnings, type CutQu
 import type { Question } from './question'
 
 // Shared by every component that imports it. message is only set if the PDF can't be cut.
-// chapterNames: index = chapter - 1; [] if the headers don't give them.
+// chapterNames: index = chapter - 1; [] if the headers don't give them. name: the PDF's file name without ".pdf".
 export const extractState = $state({
+  name: '',
   questions: [] as Question[],
   total: 0,
   warnings: [] as string[],
@@ -39,6 +40,7 @@ export function clearQuestions() {
   extractState.warnings = []
   extractState.message = ''
   extractState.chapterNames = []
+  extractState.name = ''
 }
 
 // Finds the questions in the rendered pages and cuts out their pictures, adding them one by one.

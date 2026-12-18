@@ -27,3 +27,4 @@ session.txt
 .session.txt
 dummy_data
 public/pdfjs
+*-test.json

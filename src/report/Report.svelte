@@ -4,7 +4,9 @@
   import QuestionReview from './QuestionReview.svelte'
   import ReportSummary from './ReportSummary.svelte'
   import TopicsToRevise from './TopicsToRevise.svelte'
-  import { findAllTopics } from './report.svelte'
+  import { findAllTopics, topicState } from './report.svelte'
+  import DownloadJson from '../export/DownloadJson.svelte'
+  import { openState } from '../export/open.svelte'
   import { judge } from './score'
   import { duration } from '../test/time'
 
@@ -14,8 +16,18 @@
   )
   let onlyMissed = $state(false)
 
-  // Topics start by themselves; the score above doesn't wait for them.
-  findAllTopics(keyState.value)
+  const attempt = {
+    questionIds: testState.questions.map(({ id }) => id),
+    responses: testState.responses,
+    startedAt: testState.startedAt,
+    endsAt: testState.endsAt,
+    endedAt: testState.endedAt,
+    timeUp: testState.timeUp,
+  }
+
+  // For a PDF, topics start by themselves; the score above doesn't wait for them.
+  // For an opened file, only when the student asks (TopicsToRevise), so opening makes no AI call.
+  if (!openState.fromFile) findAllTopics(keyState.value)
 </script>
 
 <main>
@@ -28,6 +40,7 @@
   {#if testState.timeUp}
     <p>Time's up: the test was submitted automatically.</p>
   {/if}
+  <DownloadJson {attempt} disabled={topicState.running} />
   <ReportSummary {results} />
   <TopicsToRevise {results} />
   <h2>Questions</h2>

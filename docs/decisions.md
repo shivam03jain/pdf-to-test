@@ -64,3 +64,10 @@ Newest at the bottom. If a decision is reversed, add a new row; don't delete the
 | 2026-12-18 | No time limit (#11) | Allowed by a checkbox; the clock counts up, never submits | Practice without pressure; time taken still reported | Time always required |
 | 2026-12-18 | End warning (#11) | Red clock in the last 5 min, no popup | NTA's behaviour isn't documented; least intrusive | One-time popup at 5 min |
 | 2026-12-18 | Clock source (#11) | Stored end time vs `Date.now()`, auto-submit through the same `submit` as Submit → Yes | No drift in hidden tabs; one submit path | Counting ticks |
+| 2026-12-18 | JSON file (#8) | One format, `app` + `version: 1`; all paper questions; attempt included (null before a test) | One parser for #12; retake other chapters; attempt not lost | Two files; only the test's questions; paper only |
+| 2026-12-18 | Pictures in the JSON (#8) | Base64 JPEG data URLs as cut, no shrinking | No quality loss, no extra code. Cost: about 11 to 27 MB per file | 1200 px at JPEG 0.8 (about half the size) |
+| 2026-12-18 | Download button (#8) | Before the test and on the report, same component | Saves the type run even without a test; report file keeps topics, so #12 needs no AI | One place only |
+| 2026-12-18 | Key in the JSON (#8) | Field-by-field build, and `toJson` throws if the text contains the key | Key can't leak even through a note | No check |
+| 2026-12-18 | Opening a saved JSON (#12) | Separate "Open saved test (.json)" input, shown without a key | Works with no key; PDF path untouched | One input for .pdf and .json |
+| 2026-12-18 | Topics for an opened JSON (#12) | "Find topics for N questions (k AI requests)" button, never automatic; one-line note without a key | No AI call without the user knowing (CLAUDE.md) | Automatic run as for PDFs; no topics |
+| 2026-12-18 | Saved attempt (#12) | "See last report" restores the attempt and opens the report | About 10 lines; the saved attempt gets used | Retake only |

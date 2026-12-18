@@ -1,7 +1,7 @@
 # Architecture
 
 > Built so far: the app shell (`src/main.ts` mounts `src/App.svelte`; global styles in `src/app.css`), `key` and `pdf`.
-> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite).
+> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8) and open (#12) are built.
 > Replace "planned" with real paths as modules get built.
 
 ```mermaid
@@ -26,7 +26,7 @@ flowchart LR
 | extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts` | `src/extract/` | done (#3) |
 | test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11, `Timer.svelte`, `time.ts`): done |
 | report | `score.ts` (pure, Vitest), summary per chapter/part, question review, topic run (`report.svelte.ts`), topics to revise | `src/report/` | done (#7) |
-| export | JSON download/upload, PDF report | planned | todo |
+| export | `json.ts`: `toJson` / `fromJson` (pure, Vitest); `DownloadJson.svelte` (#8); `open.svelte.ts`: `openState`, `openJson` (#12, no AI calls). PDF report (#13) | `src/export/` | JSON download (#8) and open (#12) done; PDF todo |
 
 ## Shared data shape
 
@@ -60,4 +60,11 @@ flowchart LR
 - Results: `judge(question.answer, responses[id].answer)` → `'right' | 'wrong' | 'unattempted' | 'notScored'`; marks +4 / −1 / 0.
 - `topicState`: `{ running, progress, message, skipped, summary }`; topics themselves live in `question.topic`.
 
-**Test JSON (download):** not built yet. Define it here once it exists.
+**Test JSON** (built, `src/export/json.ts`, #8): `TestFile` = `{ app: 'pdf-to-test', version: 1, savedAt, name, chapterNames, questions, attempt }`.
+- `questions`: every question of the paper, the `Question` fields with `picture` as a `data:image/jpeg;base64,...` string or null.
+- `attempt`: `{ questionIds, responses, startedAt, endsAt, endedAt, timeUp }`, null before a test.
+- `fromJson` checks every field and rejects anything else; `extractState.name` = PDF name without `.pdf`.
+
+**Opened file** (built, `src/export/open.svelte.ts`, #12): `openState = { fromFile, attempt }`.
+- `fromFile`: the report runs no topics by itself, only on "Find topics". `attempt`: used by `showReport` ("See last report").
+- `clearPages()` (`src/pdf/pdf.svelte.ts`) releases page URLs when a new PDF or JSON is opened.

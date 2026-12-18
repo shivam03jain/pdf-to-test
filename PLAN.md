@@ -46,11 +46,11 @@ flowchart LR
 | 4 | Answer key in a **separate** PDF (same PDF: done in #3) | Auto checking | L | 0.5d | ₹0 | todo |
 | 6 | Test-taking UI, close to NTA's CBT: picture, then buttons or an on-screen number keypad, with a "switch to number / options" link; palette, chapter tabs, Submit summary ([plan](docs/features/test_ui_implementation.md)) | Core product | L | 1–2d | ₹0 | done (2026-12-18) |
 | 7 | Scoring and report; finds topics with Flash-Lite (moved from #3 on 2026-12-18) ([plan](docs/features/scoring_report_implementation.md)) | Main goal | L | 1d | ₹0 (2 to 5 requests per test) | done (2026-12-18) |
-| 8 | Download data (JSON), with the pictures (about 11–24 MB per paper, smaller pictures could halve it) | Replaces history | L | 0.5d | ₹0 | todo |
+| 8 | Download data (JSON), with the pictures (about 12–26 MB per paper, not shrunk) ([plan](docs/features/json_download_implementation.md)) | Replaces history | L | 0.5d | ₹0 | done (2026-12-18) |
 | 11 | Timer: student enters the minutes (default 2.4 min per question, or no limit); countdown top right, red in the last 5 min, submits at zero ([plan](docs/features/timer_implementation.md)) | Exam feel | L | 0.5d | ₹0 | done (2026-12-18) |
-| 12 | Re-upload JSON to retake | Saves AI quota | L | 0.5d | ₹0 | todo |
+| 12 | Re-upload JSON to retake, or see the last report ([plan](docs/features/json_upload_implementation.md)) | Saves AI quota | L | 0.5d | ₹0 | done (2026-12-18) |
 | 13 | Report as a generated PDF, with the question pictures | Share and print | M | 1d | ₹0 | todo |
-| 14 | Polish the UI and other small fixes (user, 2026-12-18) | The UI looks basic | L | 1d | ₹0 | todo |
+| 14 | Polish the UI and other small fixes (user, 2026-12-18), incl. a back button on the report (#12) | The UI looks basic | L | 1d | ₹0 | todo |
 
 **Estimate: 11–13 days, against a 14-day deadline. Little slack.**
 

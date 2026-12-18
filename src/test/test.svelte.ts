@@ -1,5 +1,6 @@
 import { chapterName, extractState } from '../extract/extract.svelte'
 import type { Question } from '../extract/question'
+import type { Attempt } from '../export/json'
 
 export type Response = {
   answer: string // saved answer: a label from `labels` or the number as typed; '' if none
@@ -60,6 +61,13 @@ export function begin(chosen: Group[], minutes: number | null) {
 export function submit(timeUp: boolean) {
   const endedAt = timeUp ? testState.endsAt! : Date.now() // a late tick in a hidden tab doesn't add time
   Object.assign(testState, { confirming: false, screen: 'submitted', endedAt, timeUp })
+}
+
+// "See last report": the report of the attempt saved in an opened file.
+export function showReport(attempt: Attempt) {
+  const { questionIds, responses, startedAt, endsAt, endedAt, timeUp } = attempt
+  const questions = questionIds.map((id) => extractState.questions.find((question) => question.id === id)!)
+  Object.assign(testState, { questions, responses, startedAt, endsAt, endedAt, timeUp, screen: 'submitted' })
 }
 
 // Opens question i without saving the current draft.

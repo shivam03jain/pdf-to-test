@@ -18,13 +18,17 @@ export type PageImage = { blob: Blob; url: string }
 // Shared by every component that imports it. All pages are ready when pages.length === total and total > 0.
 export const pdfState = $state({ pages: [] as (PageImage & { positions: PagePositions })[], total: 0 })
 
-// Replaces the current pages with those of this file, adding them one by one.
-// Throws an Error with a message for the user if the PDF can't be read.
-export async function renderPages(file: File) {
-  // The browser keeps each image in memory until its url is released.
+// The browser keeps each image in memory until its url is released.
+export function clearPages() {
   for (const page of pdfState.pages) URL.revokeObjectURL(page.url)
   pdfState.pages = []
   pdfState.total = 0
+}
+
+// Replaces the current pages with those of this file, adding them one by one.
+// Throws an Error with a message for the user if the PDF can't be read.
+export async function renderPages(file: File) {
+  clearPages()
 
   // Declared out here so that "finally" can use it. Stays undefined if the file can't be read.
   let task: PDFDocumentLoadingTask | undefined
