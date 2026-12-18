@@ -1,0 +1,27 @@
+{
+  "name": "pdf-to-test",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "postinstall": "mkdir -p public/pdfjs && cp -r node_modules/pdfjs-dist/wasm node_modules/pdfjs-dist/standard_fonts public/pdfjs"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.12",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
+  }
+}

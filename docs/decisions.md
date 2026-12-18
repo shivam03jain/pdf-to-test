@@ -1,0 +1,62 @@
+# Decisions
+
+Technical decisions and why. For scope decisions (kept or dropped features), see PLAN.md.
+Newest at the bottom. If a decision is reversed, add a new row; don't delete the old one.
+
+| Date | What | Chose | Why | Rejected |
+|---|---|---|---|---|
+| 2026-12-16 | Hosting | GitHub Pages (static) | Free, no backend needed | Vercel/Netlify (limits, overage risk) |
+| 2026-12-16 | AI provider | Gemini Flash-Lite | Only free vision option with usable limits (~500/day, unofficial) | Groq, OpenRouter (lower limits), Mistral (no free tier) |
+| 2026-12-16 | API key | User brings own key | No exposed key, each user gets their own quota | Embedded key (exposed), Cloudflare proxy (shared quota) |
+| 2026-12-16 | AI calls | One call per page returns everything | Saves free-tier quota | Separate calls per task |
+| 2026-12-16 | PDF processing | pdf.js in the browser | Free, no server | Server-side parsing |
+| 2026-12-17 | Framework | Svelte + Vite (no SvelteKit) | Small, readable code; no routing or server needed | Vanilla JS (manual state), React (more boilerplate), Next.js (server features unused) |
+| 2026-12-17 | Language | TypeScript | Catches mismatches in the question JSON shared by all modules | JavaScript |
+| 2026-12-17 | Styling | Plain CSS | No extra dependency | Tailwind |
+| 2026-12-17 | Gemini calls | Plain `fetch` | No SDK; easy provider swap | @google/genai |
+| 2026-12-17 | PDF report | jsPDF | Simple for text, tables and images | pdf-lib (lower-level) |
+| 2026-12-17 | Tests | Vitest, scoring logic only | Same tooling as Vite | No tests |
+| 2026-12-17 | Deploy | GitHub Actions to Pages | Free, automatic on push | Manual upload |
+| 2026-12-17 | Remember the key | On by default in `localStorage`, can be unticked | Key survives a reload. Cost: plain text, readable by other sites on the same `<user>.github.io` address | Off by default (paste the key every visit) |
+| 2026-12-17 | Key protection | Advise no billing on the key's project, and deleting a leaked key | New AI Studio keys can be restricted only by IP address | Restricting the key to the site's URL (not possible for new keys) |
+| 2026-12-17 | Audience | Free, personal-use tool intended for India; under-18s are told to use it with a parent | User's choice. Doesn't settle Google's 18+ and "not for consumer use" terms; revisit before any public launch | Switching provider |
+| 2026-12-17 | AI provider, reviewed again | Stay with Gemini | OpenCode's [free chat models](https://opencode.ai/docs/zen/) only work inside OpenCode; its docs don't cover browser calls, or image input on free models | OpenCode Zen |
+| 2026-12-17 | Page images | JPEG, 1600 px wide | Small text, subscripts and diagrams were readable on sample JEE papers | Smaller images (faster, riskier) |
+| 2026-12-17 | Page limit (**warning replaced 2026-12-18**) | None; warn above 50 pages | Doesn't block long papers. Cost: one free AI request per page | Hard limit |
+| 2026-12-17 | Password-protected PDFs | Message only | Simple | Asking for the password |
+| 2026-12-17 | pdf.js decoder and font files | `postinstall` copies them to the git-ignored `public/pdfjs/` | No plugin; always matches the installed version. Without the decoders, some scans are blank | Vite copy plugin, committing the files |
+| 2026-12-17 | pdf.js render intent | `'print'` | The default stops rendering while the tab is hidden | Default `'display'` |
+| 2026-12-17 | AI calls (replaces "one call per page") (**replaced 2026-12-18**) | Several pages per call, overlapping by one page | Questions split across pages are seen whole; fewer free requests | One call per page, joining halves in code (fragile) |
+| 2026-12-17 | Question types | Multiple choice and number-answer | JEE papers have many questions without options | Skip number-answer questions (incomplete tests) |
+| 2026-12-17 | AI model (**replaced 2026-12-18**) | Dropdown: Gemini 3.5 Flash-Lite (default) or Gemini 4 Hydrogen, no automatic switching; both compared on real pages before building further | Both are free and read images. Users report about 500 and 20 free requests a day, not confirmed by Google | Gemini 4 Carbon and Neon (paid only), Gemma 4 (not listed for structured output), automatic switching (hides which model read what) |
+| 2026-12-17 | Showing formulas (**replaced 2026-12-18**) | LaTeX from the AI, shown with KaTeX (added in step 5 of #3) | Exact fractions, roots and vectors. Cost: one dependency, roughly 80 KB compressed plus fonts | Unicode text (nested fractions are hard to read) |
+| 2026-12-18 | Showing questions (replaces "Showing formulas") | Pictures cut from the PDF, answered with real buttons or a number box | AI retyping got 3 of 21 texts and 6 of 24 diagram boxes wrong. Cost: text can't be edited, bigger downloads | AI text with KaTeX, cropping with AI boxes |
+| 2026-12-18 | Cutting method | Question numbers + embedded picture positions from pdf.js, all rules in `src/extract/cut.ts` | 1,206 of 1,206 in the five sample PDFs. The rules were tuned on those, all from one publisher | Numbers only (94%) |
+| 2026-12-18 | PDFs that don't fit | Message "Can't cut this PDF yet" | Simple and honest; other layouts may come later | A second cutting method now, AI boxes, drawing boxes by hand |
+| 2026-12-18 | Answer key in the same PDF | Read by code | Exact, no quota; also gives the button labels and about two thirds of the types | Reading it with AI |
+| 2026-12-18 | AI calls (replaces "several pages per call") (**replaced 2026-12-18**) | Question pictures, about 40 per call, returning only type and topic | Split questions arrive whole; no overlap or duplicates; about 5 calls per 200 questions. Accuracy on type is unmeasured | Whole pages, topic from chapter headings |
+| 2026-12-18 | AI model (replaces the dropdown) (**replaced 2026-12-18**) | Gemini 3.5 Flash-Lite only | Worked in the user's test; Hydrogen only returned "high demand" errors | Hydrogen |
+| 2026-12-18 | Page limit warning | Removed in step A3 of #3, still no limit | Requests now depend on the number of questions, and the button shows how many | Keeping the 50-page warning |
+| 2026-12-18 | Numbering restarts without a key in between | New chapter also when a number is 1 (step A4 of #3) | Keeps ids unique for B1; earlier sections get no answer instead of a wrong one. Same output on the five samples | Fix in B1; one key for several sections (#4) |
+| 2026-12-18 | Topics (replaces topic in "AI calls") | Found in #7 when the report is made, by Flash-Lite | Only the report needs them; #3 stays about the test | In #3, together with the type |
+| 2026-12-18 | Type model (replaces "Flash-Lite only" for #3) | Gemini Decision 2, one picture per request, unsure questions only; **user test on 2024 before building on it** | Made for classifying, gives a probability; free 10,000 requests a day. Free-tier data improves Google's products | Flash-Lite (fallback if Decision 2 sorts badly, built in B2 or later); Decision 1 if Decision 2 is unavailable for the key; no AI |
+| 2026-12-18 | Pacing Decision 2 | Per minute, as many as fit 150 requests and 45,000 tokens, 10 at a time; on 429 resend only the failed ones. Two constants in `src/ai.ts` | Short wait without hitting limits; tokens per picture will likely set the speed | One request at a time with a fixed gap |
+| 2026-12-18 | Unsure AI types | Flag answers under 90% as "Type guessed by the AI, please check"; level tuned by the 2024 test | Student checks only the doubtful ones | No flag; flag all AI types |
+| 2026-12-18 | Picture detail for Decision 2 | Test low vs medium, then keep only the winner and remove the choice | Fewer tokens if low is accurate enough; no setting left for the student | Keep a setting |
+| 2026-12-18 | Decision 2 test result | Keep Decision 2 for type, `low` picture detail, 90% "please check" level | 2024: 48 of 48 test questions right, all 26 number questions found; 129 in 1 min 4 s, 437 tokens per picture. None under 90%, so the level is uncalibrated | Medium detail (not needed), Flash-Lite fallback (not needed) |
+| 2026-12-18 | Decision 2 confirmed (user check 2) | Keep Decision 2, `low`, 90% level | 2025: 168 of 168 right in 1 min 11 s; 297 of 297 over both runs; none under 90%, so the level stays uncalibrated | Flash-Lite fallback (not needed) |
+| 2026-12-18 | Test screen style (#6) | Close to NTA's JEE Main CBT: palette with NTA's 5 statuses, Save & Next / Mark for Review & Next / Clear Response, Submit summary | Student practises the real exam habits | Simple one-page quiz |
+| 2026-12-18 | Saving answers (#6) | Only Save & Next and Mark for Review & Next save; palette jumps, Back and Next don't | Same as NTA; unsaved answers aren't scored | Save on every click |
+| 2026-12-18 | Sections (#6) | Tabs per chapter, one question visible at a time | Fits chapter-wise papers (2019: 24 chapters) | One flat palette |
+| 2026-12-18 | Number answers (#6) | On-screen keypad only; the real keyboard doesn't type into the box | Same as NTA. Cost: slower than typing | Keypad plus typing (recommended), plain box |
+| 2026-12-18 | Instructions page (#6) | Short page with 5 rules and the legend before the test | Explains the save rule once | No page |
+| 2026-12-18 | Timer | Stays a separate feature (#11); #6 leaves an empty top-right space | Smaller steps | Folding it into #6 |
+| 2026-12-18 | Labels after "switch to options" (#6) | Labels of the paper's first options question, else 1-4 | Simple; right on all 5 samples | Same chapter first (safer for papers mixing a-d and A-D keys) |
+| 2026-12-18 | Chapter names (#6) | Read from each chapter's page header, text before the dash; used only if every chapter gets a distinct name, else "Chapter n" | No AI, a few lines; right on 2019's 24 chapters. Tuned on one publisher | Keep "Chapter n"; reading the index table |
+| 2026-12-18 | Choosing what to test (#6) | Checkboxes on Instructions: chapters, or parts of 50 ("Questions 1–50"…) for one-chapter papers; tabs and summary follow the choice | A 200- or 406-question test is too long; parts were the user's choice | Hiding the choice for one-chapter papers (recommended), free question ranges |
+| 2026-12-18 | Labels after "switch to options" (replaces the earlier row) | Same chapter first, then the paper, then 1-4; #7 compares letters ignoring case | Matches the key's case and style | Paper's first options question only |
+| 2026-12-18 | Score display (#7) | Count and JEE marks: +4 right, −1 wrong, 0 unattempted, for options and number answers, current NTA rule for every paper | Matches the [2026 bulletin](https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/11/202511021649722475.pdf) (2.4.2); count stays easy to read | Count only; per-year rules (no −1 on numbers before 2024) |
+| 2026-12-18 | Topic questions (#7) | All test questions with a picture, 40 per Flash-Lite request, one request at a time, names found so far passed on | At most 1–2 more requests than wrong-only; every question gets a topic for #8, #9, #13 | Wrong and unattempted only |
+| 2026-12-18 | Topic run start (#7) | Automatic when the report opens; Try again on failure | No extra click; 2 to 5 requests per test | A "Find topics" button |
+| 2026-12-18 | Picture detail for topics (#7) | `MEDIA_RESOLUTION_LOW` (280 tokens per picture), confirmed by a user check | 4× fewer tokens than default; low worked for Decision 2 | Default (1,120 tokens) |
+| 2026-12-18 | Features #5 (merge topic names) and #9 (review and edit) | Dropped (user) | Less to build; #7 keeps topic names consistent, #6 can switch the type | Building them |

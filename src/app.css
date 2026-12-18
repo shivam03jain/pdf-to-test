@@ -1,0 +1,62 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+img {
+  width: 100%;
+}
+
+/* Palette and legend shapes, close to NTA's (used by src/test/Legend.svelte and Palette.svelte) */
+.shape {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  color: white;
+  font: inherit;
+  border: none;
+  padding: 0;
+}
+.shape.notVisited {
+  background: #e6e6e6;
+  color: black;
+  border: 1px solid #999;
+  border-radius: 3px;
+}
+.shape.notAnswered {
+  background: #e4572e;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+  padding-bottom: 0.4rem;
+}
+.shape.answered {
+  background: #2e9e4f;
+  clip-path: polygon(50% 0, 100% 30%, 100% 100%, 0 100%, 0 30%);
+  padding-top: 0.4rem;
+}
+.shape.marked,
+.shape.answeredMarked {
+  background: #6f42a6;
+  border-radius: 50%;
+}
+.shape.answeredMarked::after {
+  content: '✓';
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 0.1rem;
+  border-radius: 50%;
+  background: #2e9e4f;
+  color: white;
+}

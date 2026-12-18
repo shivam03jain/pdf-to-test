@@ -1,0 +1,62 @@
+# Architecture
+
+> Built so far: the app shell (`src/main.ts` mounts `src/App.svelte`; global styles in `src/app.css`), `key` and `pdf`.
+> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite).
+> Replace "planned" with real paths as modules get built.
+
+```mermaid
+flowchart LR
+    key[key] --> ai
+    pdf[pdf] -->|page images,<br/>positions| extract[extract]
+    extract <-->|pictures,<br/>type| ai[ai]
+    report <-->|pictures,<br/>topics| ai
+    extract -->|questions| test[test]
+    test --> report[report]
+    report --> exportM[export]
+    exportM -.->|JSON re-upload| test
+```
+
+## What lives where
+
+| Module | Responsibility | Path | Status |
+|---|---|---|---|
+| key | BYOK input, setup guide, key in memory and remembered on the device by default (can be unticked) | `src/key/` | done |
+| pdf | Pick a PDF, render its pages to JPEGs (pdf.js), keep them in memory. Decoder and font files: `public/pdfjs/`, copied by `npm install`, not in git | `src/pdf/` | done, incl. positions (#3, A1) |
+| ai | **Only** place that calls the AI provider | `src/ai.ts` | key check, `findType` (Decision 2), `findTopics` (Flash-Lite, #7), shared `readBody` for errors: built |
+| extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts` | `src/extract/` | done (#3) |
+| test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11) todo |
+| report | `score.ts` (pure, Vitest), summary per chapter/part, question review, topic run (`report.svelte.ts`), topics to revise | `src/report/` | done (#7) |
+| export | JSON download/upload, PDF report | planned | todo |
+
+## Shared data shape
+
+**Page images** (built, `src/pdf/pdf.svelte.ts`), in memory only:
+- `pdfState.pages`: `{ blob, url }[]`, where `pages[0]` is page 1. `blob` is the JPEG, `url` is for `<img src>`.
+- `pages[i].positions`: `{ height, words, images }`, words and embedded pictures, page width = 1000 (`readPositions`).
+- All pages are ready when `pdfState.total > 0 && pdfState.pages.length === pdfState.total`.
+
+**Questions** (built, `src/extract/question.ts`), in memory only, in `extractState`:
+
+| `Question` field | Meaning |
+|---|---|
+| `id`, `chapter`, `number` | "3-12", 3, 12. `chapter` goes up after an answer key (and when the numbering restarts at 1) |
+| `picture`, `pieces` | `{ blob, url }` or null; how many pieces it was joined from |
+| `type`, `typeIsSure` | `'options'` or `'number'`; true if the answer key settles it |
+| `labels` | Button labels: a-d, A-D or 1-4; empty for number answers |
+| `answer`, `note` | `answer` is `''` if the key has no usable one (not scored); `note` is the key's remark |
+| `topic` | `''` after #3; filled by #7's topic run (Flash-Lite), only for questions in the test |
+| `typeProbability` | Decision 2's probability for `type` (#3, B1); null if the key settled it or not asked yet |
+
+**Chapter names** (built): `extractState.chapterNames`, index = chapter − 1, `[]` if the page headers don't give them; `chapterName(n)` falls back to "Chapter n". #8 must save it.
+
+**Test answers** (built, `src/test/test.svelte.ts`), in memory only, in `testState`:
+- `screen`: `'off' | 'instructions' | 'test' | 'submitted'`; #7 reads answers once it is `'submitted'`.
+- `questions`: the questions in the test (chosen chapters or parts of 50), same objects as in `extractState`, paper order. `responses` holds only these.
+- `responses[question.id]`: `{ answer, marked, visited }`. `answer` is a label or the number as typed, `''` if none; it counts even if `marked` (NTA). Unsaved drafts are never stored.
+- The switch link changes `question.type` and `labels` in `extractState`.
+
+**Report** (built, `src/report/`), in memory only:
+- Results: `judge(question.answer, responses[id].answer)` → `'right' | 'wrong' | 'unattempted' | 'notScored'`; marks +4 / −1 / 0.
+- `topicState`: `{ running, progress, message, skipped, summary }`; topics themselves live in `question.topic`.
+
+**Test JSON (download):** not built yet. Define it here once it exists.
