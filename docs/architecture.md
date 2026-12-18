@@ -1,7 +1,7 @@
 # Architecture
 
 > Built so far: the app shell (`src/main.ts` mounts `src/App.svelte`; global styles in `src/app.css`), `key` and `pdf`.
-> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8) and open (#12) are built. Separate answer key PDF (#4) is built in `extract` and `pdf`.
+> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8), open (#12) and PDF report (#13) are built. Separate answer key PDF (#4) is built in `extract` and `pdf`.
 > Replace "planned" with real paths as modules get built.
 
 ```mermaid
@@ -26,7 +26,7 @@ flowchart LR
 | extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts`, incl. `isKeyPage`, `readKeyFile` (#4). `addKeyFile` fills missing answers from a separate key PDF | `src/extract/` | done (#3); separate key PDF done (#4) |
 | test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11, `Timer.svelte`, `time.ts`): done |
 | report | `score.ts` (pure, Vitest), summary per chapter/part, question review, topic run (`report.svelte.ts`), topics to revise | `src/report/` | done (#7) |
-| export | `json.ts`: `toJson` / `fromJson` (pure, Vitest); `DownloadJson.svelte` (#8); `open.svelte.ts`: `openState`, `openJson` (#12, no AI calls). PDF report (#13) | `src/export/` | JSON download (#8) and open (#12) done; PDF todo |
+| export | `json.ts`: `toJson` / `fromJson` (pure, Vitest); `DownloadJson.svelte` (#8); `open.svelte.ts`: `openState`, `openJson` (#12, no AI calls). `reportPdf.ts`: `ascii`, `buildReportPdf` (pure, jsPDF loaded on click, Vitest); `DownloadPdf.svelte` (#13) | `src/export/` | JSON download (#8) and open (#12) done; PDF report (#13) done |
 
 ## Shared data shape
 
@@ -61,6 +61,9 @@ flowchart LR
 **Report** (built, `src/report/`), in memory only:
 - Results: `judge(question.answer, responses[id].answer)` → `'right' | 'wrong' | 'unattempted' | 'notScored'`; marks +4 / −1 / 0.
 - `topicState`: `{ running, progress, message, skipped, summary }`; topics themselves live in `question.topic`.
+- `topicGroups(missed, running)`, `names(questions)` in `report.svelte.ts`: shared by the screen and the PDF (#13).
+
+**PDF report** (built, `src/export/reportPdf.ts`, #13): `PdfData = { title, lines, topics, questions: { heading, picture: Uint8Array | null, lines }[] }` → Blob; all text through `ascii()`.
 
 **Test JSON** (built, `src/export/json.ts`, #8): `TestFile` = `{ app: 'pdf-to-test', version: 1, savedAt, name, chapterNames, questions, attempt }`.
 - `questions`: every question of the paper, the `Question` fields with `picture` as a `data:image/jpeg;base64,...` string or null.

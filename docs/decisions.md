@@ -75,3 +75,9 @@ Newest at the bottom. If a decision is reversed, add a new row; don't delete the
 | 2026-12-18 | Paper key vs key PDF (#4) | Paper's own key wins; key PDF fills gaps only | No conflict handling | Key PDF replaces all |
 | 2026-12-18 | Matching a key PDF (#4) | Same `isKeyPage` / `readKey` rules; a key page starting at 1 starts a new section, section k = chapter k | One tuned rule; matched all 3 split samples | Relaxed key-page rule for key PDFs (Q4, later if needed) |
 | 2026-12-18 | No answer key at all (#4) | One line instead of listing every question | Readable; test still runs, report shows "Not scored" | Long "No answer found" list |
+| 2026-12-19 | jsPDF version and loading (#13) | jsPDF 4.2.1 (MIT), loaded by `import('jspdf')` on click; JPEG bytes embedded as cut | Main bundle unchanged (130 kB gzip chunk on click); no quality loss, PDF ≈ picture bytes (200 q ≈ 8 to 11 MB) | Static import (bigger main bundle), re-encoding pictures |
+| 2026-12-19 | Questions in the PDF report (#13) | Follow the report's "Only wrong and unattempted" checkbox, default all | No new UI; full record or a revision sheet | Always all; always missed only |
+| 2026-12-19 | Page 1 of the PDF report (#13) | Total plus per-chapter / per-part lines as plain text | Same rows as on screen (`tally`); no table plugin | Total only; `jspdf-autotable` |
+| 2026-12-19 | Non-ASCII text in the PDF (#13) | `ascii()`: look-alikes (dashes, quotes, `·`, `×`), else `?`; no embedded font | Built-in Helvetica is Latin-1 only; no extra 300 to 500 kB font | Embedding a Unicode TTF |
+| 2026-12-19 | jsPDF version pin (#13) | Exact `4.2.1` in `package.json` | No silent upgrade of a library that writes files; updates done on purpose | `^4.2.1` |
+| 2026-12-19 | Image alias in the PDF (#13) | Own alias per picture (`q<i>`) | jsPDF's default alias hashes half the bytes into 32 bits; similar pictures could merge | Default alias |

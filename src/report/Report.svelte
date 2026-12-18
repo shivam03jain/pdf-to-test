@@ -6,6 +6,7 @@
   import TopicsToRevise from './TopicsToRevise.svelte'
   import { findAllTopics, topicState } from './report.svelte'
   import DownloadJson from '../export/DownloadJson.svelte'
+  import DownloadPdf from '../export/DownloadPdf.svelte'
   import { openState } from '../export/open.svelte'
   import { judge } from './score'
   import { duration } from '../test/time'
@@ -41,6 +42,7 @@
     <p>Time's up: the test was submitted automatically.</p>
   {/if}
   <DownloadJson {attempt} disabled={topicState.running} />
+  <DownloadPdf {results} {onlyMissed} disabled={topicState.running} />
   <ReportSummary {results} />
   <TopicsToRevise {results} />
   <h2>Questions</h2>

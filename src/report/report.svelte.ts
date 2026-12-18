@@ -1,5 +1,6 @@
 import { Blocked, findTopics, TryLater } from '../ai'
-import { chapterName } from '../extract/extract.svelte'
+import { chapterName, extractState } from '../extract/extract.svelte'
+import type { Question } from '../extract/question'
 import { testState } from '../test/test.svelte'
 
 const PER_REQUEST = 40 // pictures per Flash-Lite request
@@ -63,4 +64,25 @@ export async function findAllTopics(key: string) {
     progress: '',
     summary: `Topics for ${found} of ${testState.questions.length} questions, ${requests} request${requests === 1 ? '' : 's'}, about ${perPicture} tokens per picture`,
   })
+}
+
+// Wrong and unattempted questions by topic, most first. "No topic found" goes last, and only once the run is over.
+export function topicGroups(missed: Question[], running: boolean) {
+  const byTopic: Record<string, Question[]> = {}
+  for (const question of missed) {
+    if (!question.topic && running) continue
+    ;(byTopic[question.topic] ??= []).push(question)
+  }
+  return Object.entries(byTopic)
+    .map(([topic, questions]) => ({ topic, questions }))
+    .sort((a, b) => Number(!a.topic) - Number(!b.topic) || b.questions.length - a.questions.length)
+}
+
+// "Kinematics: 7, 13 · COM & Collision: 7", or "7, 13" if the paper has one chapter.
+export function names(questions: Question[]) {
+  if (!extractState.questions.some(({ chapter }) => chapter > 1)) return questions.map(({ number }) => number).join(', ')
+  const chapters = [...new Set(questions.map(({ chapter }) => chapter))]
+  return chapters
+    .map((chapter) => `${chapterName(chapter)}: ${questions.filter((q) => q.chapter === chapter).map(({ number }) => number).join(', ')}`)
+    .join(' · ')
 }

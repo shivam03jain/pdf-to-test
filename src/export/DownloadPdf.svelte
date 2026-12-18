@@ -1,0 +1,69 @@
+<script lang="ts">
+  import { chapterName, extractState } from '../extract/extract.svelte'
+  import { names, topicGroups } from '../report/report.svelte'
+  import { tally, type Result } from '../report/score'
+  import { chosenGroups, testState } from '../test/test.svelte'
+  import { duration } from '../test/time'
+  import { buildReportPdf } from './reportPdf'
+
+  // onlyMissed: the report's "Only wrong and unattempted" checkbox.
+  let { results, onlyMissed, disabled = false }: { results: Record<string, Result>; onlyMissed: boolean; disabled?: boolean } =
+    $props()
+  let busy = $state(false)
+  let message = $state('')
+
+  const labels: Record<Result, string> = { right: 'Right', wrong: 'Wrong', unattempted: 'Unattempted', notScored: 'Not scored' }
+  const isMissed = (id: string) => results[id] === 'wrong' || results[id] === 'unattempted'
+
+  async function download() {
+    busy = true
+    message = ''
+    try {
+      const count = (questions: { id: string }[]) => tally(questions.map(({ id }) => results[id]))
+      const total = count(testState.questions)
+      const lines = [
+        `Test taken ${new Date(testState.endedAt).toLocaleDateString('en-GB')}`,
+        `Time taken: ${duration(testState.endedAt - testState.startedAt)}${testState.endsAt === null ? '' : ` of ${duration(testState.endsAt - testState.startedAt)}`}`,
+        ...(testState.timeUp ? ["Time's up: the test was submitted automatically."] : []),
+        `Marks: ${total.marks} / ${total.maxMarks}`,
+        `Right ${total.right} / Wrong ${total.wrong} / Unattempted ${total.unattempted} / Not scored ${total.notScored}`,
+        '',
+        ...chosenGroups().map((group) => {
+          const row = count(group.questions)
+          return `${group.name}: Right ${row.right}, Wrong ${row.wrong}, Unattempted ${row.unattempted}, Not scored ${row.notScored}, Marks ${row.marks} / ${row.maxMarks}`
+        }),
+      ]
+      const groups = topicGroups(testState.questions.filter(({ id }) => isMissed(id)), false)
+      const topics = groups.length
+        ? groups.map((group) => `${group.topic || 'No topic found'} (${group.questions.length}): ${names(group.questions)}`)
+        : ['Nothing to revise.']
+      const manyChapters = extractState.questions.some(({ chapter }) => chapter > 1)
+      const questions = await Promise.all(
+        testState.questions
+          .filter(({ id }) => !onlyMissed || isMissed(id))
+          .map(async (question) => ({
+            heading: `Question ${question.number}${manyChapters ? ` (${chapterName(question.chapter)})` : ''}: ${labels[results[question.id]]}`,
+            picture: question.picture ? new Uint8Array(await question.picture.blob.arrayBuffer()) : null,
+            lines: [
+              `Your answer: ${testState.responses[question.id].answer || '-'}   Correct answer: ${question.answer || 'not in key'}`,
+              ...(question.topic ? [`Topic: ${question.topic}`] : []),
+              ...(question.note ? [`Note in the answer key: ${question.note}`] : []),
+            ],
+          })),
+      )
+      const blob = await buildReportPdf({ title: extractState.name, lines, topics, questions })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${extractState.name}-report.pdf`
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      message = (error as Error).message
+    }
+    busy = false
+  }
+</script>
+
+<button onclick={download} disabled={disabled || busy}>{busy ? 'Preparing PDF...' : 'Download report (PDF)'}</button>
+<p role="alert">{message}</p>
