@@ -25,19 +25,50 @@
 </script>
 
 {#if keyState.value}
-  <p>Key set <button onclick={forgetKey}>Forget key</button></p>
+  <p class="set"><span class="ok">✓</span> Key set <button class="link" onclick={forgetKey}>Forget key</button></p>
 {:else}
   <form onsubmit={save}>
-    <label>
+    <label class="key">
       Gemini API key
       <input type="password" bind:value={input} required />
     </label>
-    <label>
-      <input type="checkbox" bind:checked={remember} />
-      Remember
-    </label>
-    <button disabled={checking}>{checking ? 'Checking…' : 'Save'}</button>
+    <div class="row">
+      <label><input type="checkbox" bind:checked={remember} /> Remember on this device</label>
+      <button class="primary" disabled={checking}>{checking ? 'Checking…' : 'Save'}</button>
+    </div>
   </form>
   <p role="alert">{message}</p>
   <KeyGuide />
 {/if}
+
+<style>
+  .set {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .ok {
+    color: var(--right);
+    font-weight: 700;
+  }
+  .set button {
+    margin-left: auto;
+  }
+  .key {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 600;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+  }
+  form {
+    margin-bottom: var(--space-2);
+  }
+</style>

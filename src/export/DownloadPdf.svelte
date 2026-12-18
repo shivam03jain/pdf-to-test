@@ -26,17 +26,22 @@
         `Time taken: ${duration(testState.endedAt - testState.startedAt)}${testState.endsAt === null ? '' : ` of ${duration(testState.endsAt - testState.startedAt)}`}`,
         ...(testState.timeUp ? ["Time's up: the test was submitted automatically."] : []),
         `Marks: ${total.marks} / ${total.maxMarks}`,
-        `Right ${total.right} / Wrong ${total.wrong} / Unattempted ${total.unattempted} / Not scored ${total.notScored}`,
-        '',
-        ...chosenGroups().map((group) => {
-          const row = count(group.questions)
-          return `${group.name}: Right ${row.right}, Wrong ${row.wrong}, Unattempted ${row.unattempted}, Not scored ${row.notScored}, Marks ${row.marks} / ${row.maxMarks}`
-        }),
       ]
+      // Same rows as ReportSummary on the screen.
+      const cells = (name: string, row: ReturnType<typeof count>) =>
+        [name, row.right, row.wrong, row.unattempted, row.notScored, `${row.marks} / ${row.maxMarks}`].map(String)
+      const table = {
+        head: ['Section', 'Right', 'Wrong', 'Unattempted', 'Not scored', 'Marks'],
+        rows: [...chosenGroups().map((group) => cells(group.name, count(group.questions))), cells('Total', total)],
+      }
       const groups = topicGroups(testState.questions.filter(({ id }) => isMissed(id)), false)
       const topics = groups.length
         ? groups.map((group) => `${group.topic || 'No topic found'} (${group.questions.length}): ${names(group.questions)}`)
-        : ['Nothing to revise.']
+        : [
+            total.notScored === testState.questions.length
+              ? 'No question in this test can be scored: the answer key has no answers for them.'
+              : 'Nothing to revise: every scored question is right.',
+          ]
       const manyChapters = extractState.questions.some(({ chapter }) => chapter > 1)
       const questions = await Promise.all(
         testState.questions
@@ -51,7 +56,7 @@
             ],
           })),
       )
-      const blob = await buildReportPdf({ title: extractState.name, lines, topics, questions })
+      const blob = await buildReportPdf({ title: extractState.name, lines, table, topics, questions })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url

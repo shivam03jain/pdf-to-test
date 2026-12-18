@@ -19,6 +19,7 @@ describe('buildReportPdf', () => {
     const blob = await buildReportPdf({
       title: 'Paper',
       lines: ['Marks: 4 / 12'],
+      table: { head: ['Section', 'Right'], rows: [['Total', '1']] },
       topics: ['Kinematics (1): 2'],
       questions: pictures.map((picture, i) => ({ heading: `Question ${i + 1}: Wrong`, picture, lines: ['Your answer: b'] })),
     })
@@ -28,5 +29,20 @@ describe('buildReportPdf', () => {
     for (const picture of pictures) expect(text.includes(Array.from(picture, (b) => String.fromCharCode(b)).join(''))).toBe(true)
     // Page 1, then questions 1 and 2 together, then the tall one alone.
     expect(text.match(/\/Type \/Page\b(?!s)/g)).toHaveLength(3)
+  })
+
+  it('draws the table with its header again after a page break', async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => [`Chapter ${i + 1}`, '1', '2', '3', '0', '2 / 24'])
+    const blob = await buildReportPdf({
+      title: 'Paper',
+      lines: ['Marks: 80 / 960'],
+      table: { head: ['Section', 'Right', 'Wrong', 'Unattempted', 'Not scored', 'Marks'], rows: [...rows, ['Total', '40', '80', '120', '0', '80 / 960']] },
+      topics: [],
+      questions: [{ heading: 'Question 1: Wrong', picture: bytes(RED), lines: [] }],
+    })
+    const text = Array.from(new Uint8Array(await blob.arrayBuffer()), (b) => String.fromCharCode(b)).join('')
+    // Two table pages, then the question page.
+    expect(text.match(/\/Type \/Page\b(?!s)/g)).toHaveLength(3)
+    expect(text.match(/\(Unattempted\)/g)).toHaveLength(2)
   })
 })

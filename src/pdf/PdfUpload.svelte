@@ -1,69 +1,61 @@
 <script lang="ts">
-  import { clearQuestions, extractQuestions, extractState } from '../extract/extract.svelte'
-  import ReadQuestions from '../extract/ReadQuestions.svelte'
   import { keyState } from '../key/key.svelte'
-  import { openJson, openState } from '../export/open.svelte'
-  import { pdfState, renderPages } from './pdf.svelte'
+  import { openJson } from '../export/open.svelte'
+  import { testState } from '../test/test.svelte'
 
-  let busy = $state(false)
+  // onpdf: App shows the Preparing screen for this file.
+  let { onpdf }: { onpdf: (file: File) => void } = $props()
   let opening = $state(false)
   let message = $state('')
 
-  async function choose(event: Event & { currentTarget: HTMLInputElement }) {
+  function choose(event: Event & { currentTarget: HTMLInputElement }) {
     const file = event.currentTarget.files?.[0]
-    if (!file) return
-    message = ''
-    clearQuestions()
-    Object.assign(openState, { fromFile: false, attempt: null })
-    extractState.name = file.name.replace(/\.pdf$/i, '')
-    busy = true
-    try {
-      await renderPages(file)
-      await extractQuestions()
-    } catch (error) {
-      message = (error as Error).message
-    }
-    busy = false
+    if (file) onpdf(file)
   }
 
+  // A saved test goes straight to Choose test: no Preparing, no AI call.
   async function open(event: Event & { currentTarget: HTMLInputElement }) {
     const file = event.currentTarget.files?.[0]
     if (!file) return
     message = ''
-    busy = true
     opening = true
     try {
       await openJson(file)
+      testState.screen = 'setup'
     } catch (error) {
       message = (error as Error).message
     }
-    busy = false
     opening = false
   }
 </script>
 
 {#if keyState.value}
-  <label>
-    Choose a PDF
-    <input type="file" accept=".pdf" onchange={choose} disabled={busy} />
-  </label>
+  <p class="muted">A PDF with numbered questions and, ideally, its answer key.</p>
+{:else}
+  <p class="muted">Add your key first to read a PDF. You can still open a saved test.</p>
 {/if}
-<label>
-  Open saved test (.json)
-  <input type="file" accept=".json" onchange={open} disabled={busy} />
-</label>
+<div class="row">
+  {#if keyState.value}
+    <label class="file primary">
+      Choose a PDF
+      <input type="file" accept=".pdf" onchange={choose} disabled={opening} />
+    </label>
+  {/if}
+  <label class="file">
+    Open saved test (.json)
+    <input type="file" accept=".json" onchange={open} disabled={opening} />
+  </label>
+</div>
 <p role="alert">{message}</p>
 {#if opening}
-  <p>Opening saved test...</p>
+  <p class="muted">Opening saved test...</p>
 {/if}
 
-{#if busy && pdfState.pages.length < pdfState.total}
-  <p>Rendering page {pdfState.pages.length + 1} of {pdfState.total}</p>
-{/if}
-
-<ReadQuestions />
-
-{#each pdfState.pages as page, i}
-  <p>Page {i + 1}</p>
-  <img src={page.url} alt="Page {i + 1}" />
-{/each}
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+</style>

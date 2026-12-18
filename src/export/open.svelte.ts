@@ -1,4 +1,3 @@
-import { findWarnings } from '../extract/cut'
 import { clearQuestions, extractState } from '../extract/extract.svelte'
 import { clearPages } from '../pdf/pdf.svelte'
 import { fromJson, type Attempt } from './json'
@@ -15,7 +14,6 @@ export async function openJson(file: File) {
   extractState.name = paper.name
   extractState.chapterNames = paper.chapterNames
   extractState.questions = paper.questions
-  extractState.warnings = findWarnings(paper.questions)
   extractState.total = paper.questions.length
   Object.assign(openState, { fromFile: true, attempt: paper.attempt })
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chapterName, extractState } from '../extract/extract.svelte'
+  import { chapterName, extractState, THRESHOLD } from '../extract/extract.svelte'
   import type { Question } from '../extract/question'
   import { switchType } from './test.svelte'
 
@@ -19,19 +19,24 @@
     {question.type === 'options' ? 'Answer is a number? Switch to the number box' : 'Has options? Switch to option buttons'}
   </button>
 </p>
+{#if question.typeProbability !== null && question.typeProbability < THRESHOLD}
+  <p class="hint">AI guessed this type, please check.</p>
+{/if}
 
 <style>
+  h2 {
+    font-size: 1.1rem;
+  }
   img {
     width: auto;
     max-width: 100%;
     display: block;
+    margin-bottom: var(--space-3);
   }
-  .link {
-    background: none;
-    border: none;
-    padding: 0;
-    color: #1f4e79;
-    text-decoration: underline;
-    cursor: pointer;
+  p {
+    font-size: 0.9rem;
+  }
+  .hint {
+    color: var(--muted);
   }
 </style>

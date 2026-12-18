@@ -11,6 +11,7 @@
   ]
 </script>
 
+<div class="table-wrap">
 <table>
   <thead>
     <tr><th>Section</th><th>Right</th><th>Wrong</th><th>Unattempted</th><th>Not scored</th><th>Marks</th></tr>
@@ -24,17 +25,16 @@
     {/each}
   </tbody>
 </table>
+</div>
 
 <style>
-  table {
-    border-collapse: collapse;
+  .table-wrap {
+    margin: 0;
   }
-  th,
-  td {
-    border: 1px solid #999;
-    padding: 0.25rem 0.5rem;
+  table {
+    width: 100%;
   }
   .total {
-    font-weight: bold;
+    font-weight: 700;
   }
 </style>

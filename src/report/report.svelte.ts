@@ -17,19 +17,13 @@ export async function findAllTopics(key: string) {
   const todo = testState.questions.filter((question) => question.picture && !question.topic)
   const known = new Set(testState.questions.map(({ topic }) => topic).filter(Boolean))
   Object.assign(topicState, { running: true, message: '', skipped: [], summary: '' })
-  let requests = 0 // answered ones
-  let tokens = 0
-  let pictures = 0
   let failures = 0 // 429 or 5xx in a row; the run stops at 3
   for (let i = 0; i < todo.length; ) {
     const chunk = todo.slice(i, i + PER_REQUEST)
     topicState.progress = `Finding topics: ${i} of ${todo.length} questions done`
     try {
       const items = chunk.map((question) => ({ id: question.id, chapter: chapterName(question.chapter), picture: question.picture!.blob }))
-      const { topics, tokens: used } = await findTopics(key, items, [...known])
-      requests++
-      tokens += used
-      pictures += chunk.length
+      const { topics } = await findTopics(key, items, [...known])
       for (const question of chunk) {
         if (!topics[question.id]) continue
         question.topic = topics[question.id]
@@ -58,11 +52,10 @@ export async function findAllTopics(key: string) {
     }
   }
   const found = testState.questions.filter(({ topic }) => topic).length
-  const perPicture = Math.round(tokens / Math.max(pictures, 1))
   Object.assign(topicState, {
     running: false,
     progress: '',
-    summary: `Topics for ${found} of ${testState.questions.length} questions, ${requests} request${requests === 1 ? '' : 's'}, about ${perPicture} tokens per picture`,
+    summary: `Topics found for ${found} of ${testState.questions.length} questions`,
   })
 }
 

@@ -10,8 +10,11 @@
   const labels: Record<Result, string> = { right: 'Right', wrong: 'Wrong', unattempted: 'Unattempted', notScored: 'Not scored' }
 </script>
 
-<section class={result}>
-  <h3>Question {question.number}{manyChapters ? ` (${chapterName(question.chapter)})` : ''}: {labels[result]}</h3>
+<section class="card {result}">
+  <h3>
+    Question {question.number}{manyChapters ? ` (${chapterName(question.chapter)})` : ''}:
+    <span class="chip">{labels[result]}</span>
+  </h3>
   {#if question.picture}
     <img src={question.picture.url} alt="Question {question.number}" loading="lazy" />
   {:else}
@@ -29,19 +32,43 @@
 
 <style>
   section {
-    border-left: 4px solid #999;
-    padding-left: 0.75rem;
-    margin: 1.5rem 0;
+    border-left: 5px solid var(--border-strong);
+    padding: var(--space-4);
   }
   .right {
-    border-color: #2e9e4f;
+    border-left-color: var(--right);
   }
   .wrong {
-    border-color: #e4572e;
+    border-left-color: var(--wrong);
+  }
+  .notScored {
+    border-left-color: var(--border);
+  }
+  .chip {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    background: var(--soft);
+  }
+  .notScored .chip {
+    color: var(--muted);
+  }
+  .right .chip {
+    background: var(--right);
+    color: var(--on-primary);
+  }
+  .wrong .chip {
+    background: var(--wrong);
+    color: var(--on-primary);
   }
   img {
     width: auto;
     max-width: 100%;
     display: block;
+    margin-bottom: var(--space-3);
+  }
+  p {
+    margin-bottom: var(--space-1);
   }
 </style>

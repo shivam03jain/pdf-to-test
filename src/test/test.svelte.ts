@@ -1,4 +1,6 @@
-import { chapterName, extractState } from '../extract/extract.svelte'
+import { chapterName, clearQuestions, extractState } from '../extract/extract.svelte'
+import { openState } from '../export/open.svelte'
+import { clearPages } from '../pdf/pdf.svelte'
 import type { Question } from '../extract/question'
 import type { Attempt } from '../export/json'
 
@@ -12,8 +14,9 @@ export type Group = { name: string; questions: Question[] }
 
 // Shared by every test component. Only Save & Next and Mark for Review & Next save `draft` (NTA rule).
 export const testState = $state({
-  screen: 'off' as 'off' | 'instructions' | 'test' | 'submitted',
-  questions: [] as Question[], // the chosen groups' questions, same objects as in extractState, paper order
+  screen: 'off' as 'off' | 'preparing' | 'setup' | 'instructions' | 'test' | 'submitted',
+  questions: [] as Question[], // the chosen groups' questions, same objects as in extractState, paper order; [] = not chosen yet
+  minutes: null as number | null, // the chosen time; null = no time limit
   current: 0, // index in testState.questions
   draft: '', // what the input shows; saved only by Save & Next or Mark for Review & Next
   confirming: false, // submit summary open
@@ -42,14 +45,24 @@ export function groups(): Group[] {
 // The groups in the test; tabs, palette and summary use them.
 export const chosenGroups = () => groups().filter((group) => testState.questions.includes(group.questions[0]))
 
-export function start() {
-  Object.assign(testState, { questions: [], responses: {}, current: 0, draft: '', confirming: false, screen: 'instructions' })
+// "Choose another PDF": drops the paper and the last choice, back to the home screen.
+export function home() {
+  clearQuestions()
+  clearPages()
+  Object.assign(openState, { fromFile: false, attempt: null })
+  Object.assign(testState, { questions: [], minutes: null, screen: 'off' })
 }
 
-export function begin(chosen: Group[], minutes: number | null) {
+// Choose test -> Next: keeps the choice, so Back from the instructions and "New test from this paper" start from it.
+export function choose(chosen: Group[], minutes: number | null) {
+  Object.assign(testState, { questions: chosen.flatMap((group) => group.questions), minutes, screen: 'instructions' })
+}
+
+// "I am ready to begin": a fresh attempt on the chosen questions.
+export function begin() {
   testState.startedAt = Date.now()
-  testState.endsAt = minutes === null ? null : testState.startedAt + minutes * 60_000
-  testState.questions = chosen.flatMap((group) => group.questions)
+  testState.endsAt = testState.minutes === null ? null : testState.startedAt + testState.minutes * 60_000
+  Object.assign(testState, { current: 0, draft: '', confirming: false, endedAt: 0, timeUp: false })
   testState.responses = Object.fromEntries(
     testState.questions.map(({ id }) => [id, { answer: '', marked: false, visited: false }]),
   )
@@ -67,7 +80,8 @@ export function submit(timeUp: boolean) {
 export function showReport(attempt: Attempt) {
   const { questionIds, responses, startedAt, endsAt, endedAt, timeUp } = attempt
   const questions = questionIds.map((id) => extractState.questions.find((question) => question.id === id)!)
-  Object.assign(testState, { questions, responses, startedAt, endsAt, endedAt, timeUp, screen: 'submitted' })
+  const minutes = endsAt === null ? null : Math.round((endsAt - startedAt) / 60_000)
+  Object.assign(testState, { questions, minutes, responses, startedAt, endsAt, endedAt, timeUp, screen: 'submitted' })
 }
 
 // Opens question i without saving the current draft.

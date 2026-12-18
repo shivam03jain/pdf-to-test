@@ -38,30 +38,43 @@
 <style>
   .options {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
   .options button {
-    min-width: 3rem;
-    padding: 0.5rem;
+    min-width: 4rem;
+    padding: var(--space-2) var(--space-4);
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: var(--radius);
   }
-  .chosen {
-    background: #1f4e79;
-    color: white;
+  .options .chosen,
+  .options .chosen:hover {
+    background: var(--selected);
+    border-color: var(--selected);
+    color: var(--on-primary);
   }
   input {
     width: 12rem;
     font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
   }
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, 4rem);
-    gap: 0.25rem;
-    margin-top: 0.5rem;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
   }
   .keypad button {
-    padding: 0.5rem;
+    padding: var(--space-1);
+    font-variant-numeric: tabular-nums;
   }
   .wide {
     grid-column: span 2;
+  }
+  @media (max-width: 700px) {
+    .keypad button {
+      min-height: 44px;
+    }
   }
 </style>

@@ -3,7 +3,7 @@
 </script>
 
 <div class="nav">
-  <button class="save" onclick={saveNext}>Save & Next</button>
+  <button class="save primary" onclick={saveNext}>Save & Next</button>
   <button onclick={markNext}>Mark for Review & Next</button>
   <button onclick={clear}>Clear Response</button>
   <span></span>
@@ -15,18 +15,13 @@
   .nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
   }
   span {
     flex-grow: 1;
   }
   button {
-    padding: 0.5rem 0.75rem;
-  }
-  .save {
-    background: #2e9e4f;
-    color: white;
-    border: none;
+    padding: var(--space-2) var(--space-3);
   }
 </style>

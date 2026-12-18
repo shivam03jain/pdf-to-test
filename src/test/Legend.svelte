@@ -23,12 +23,13 @@
   .legend {
     list-style: none;
     padding: 0;
+    margin: 0;
     display: grid;
-    gap: 0.4rem;
+    gap: var(--space-2);
   }
   li {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 </style>

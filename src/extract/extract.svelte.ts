@@ -1,6 +1,6 @@
 import { Blocked, findType, REQUESTS_PER_MINUTE, TOKENS_PER_MINUTE, TryLater } from '../ai'
 import { pdfState, readPositionsOnly } from '../pdf/pdf.svelte'
-import { chapterNames, cutQuestions, describeQuestions, findWarnings, readKeyFile, type CutQuestion } from './cut'
+import { chapterNames, cutQuestions, describeQuestions, readKeyFile, splitAnswer, type CutQuestion } from './cut'
 import type { Question } from './question'
 
 // Shared by every component that imports it. message is only set if the PDF can't be cut.
@@ -10,7 +10,6 @@ export const extractState = $state({
   name: '',
   questions: [] as Question[],
   total: 0,
-  warnings: [] as string[],
   message: '',
   chapterNames: [] as string[],
   keySummary: [] as string[],
@@ -21,26 +20,23 @@ export const chapterName = (chapter: number) => extractState.chapterNames[chapte
 // Below this probability, the type is listed as "please check". User test on 2024: none of 48 was below.
 export const THRESHOLD = 0.9
 
-// The AI run for the type. tokens: per question id. skipped: ids blocked by Google's safety filters.
+// The AI run for the type. skipped: ids blocked by Google's safety filters.
 export const aiState = $state({
   started: false,
   running: false,
   skipped: [] as string[],
   progress: '',
   message: '',
-  summary: [] as string[],
-  tokens: {} as Record<string, number>,
 })
 let run = 0 // goes up when a new PDF is chosen, so an old run stops
 let cuts: CutQuestion[] = [] // of the current PDF, so an answer key PDF can be added
 
 export function clearQuestions() {
   run++
-  Object.assign(aiState, { started: false, running: false, skipped: [], progress: '', message: '', summary: [], tokens: {} })
+  Object.assign(aiState, { started: false, running: false, skipped: [], progress: '', message: '' })
   for (const { picture } of extractState.questions) if (picture) URL.revokeObjectURL(picture.url)
   extractState.questions = []
   extractState.total = 0
-  extractState.warnings = []
   extractState.message = ''
   extractState.chapterNames = []
   extractState.name = ''
@@ -60,7 +56,6 @@ export async function extractQuestions() {
 
   const questions = describeQuestions(cuts)
   extractState.total = questions.length
-  extractState.warnings = findWarnings(questions)
   extractState.chapterNames = chapterNames(pdfState.pages.map((page) => page.positions), cuts)
 
   // Neighbouring questions are mostly on the same page, so the last page is kept open.
@@ -101,19 +96,22 @@ export async function addKeyFile(file: File) {
     const { type, typeIsSure, labels, answer, note } = described[i]
     Object.assign(question, { type, typeIsSure, labels, answer, note })
   }
-  extractState.warnings = findWarnings(extractState.questions)
 
   const chapters = new Set(cuts.map((cut) => cut.chapter)).size
   const ids = new Set(cuts.map((cut) => `${cut.chapter}-${cut.number}`))
   const sections = new Set([...key.keys()].map((id) => id.split('-')[0])).size
   const extra = [...key.keys()].filter((id) => !ids.has(id)).length
   const still = missing.filter((cut) => !cut.printed)
-  const name = (cut: CutQuestion) => (chapters > 1 ? `chapter ${cut.chapter}, question ${cut.number}` : cut.number)
-  const lines = [`Answer key: found ${missing.length - still.length} of ${missing.length} missing answers.`]
-  if (still.length > 0) {
-    const more = still.length > 10 ? ` and ${still.length - 10} more` : ''
-    lines[0] += ` Still missing: ${still.slice(0, 10).map(name).join(chapters > 1 ? '; ' : ', ')}${more}`
-  }
+  const notes = missing.filter((cut) => cut.printed && !splitAnswer(cut.printed).answer)
+  const name = (cut: CutQuestion) => (chapters > 1 ? `${chapterName(cut.chapter)}, question ${cut.number}` : cut.number)
+  const list = (found: CutQuestion[]) =>
+    found.slice(0, 10).map(name).join(chapters > 1 ? '; ' : ', ') + (found.length > 10 ? ` and ${found.length - 10} more` : '')
+  const filled = missing.length - still.length - notes.length
+  let line = `Answer key: filled ${filled} of ${missing.length} missing answers`
+  if (notes.length > 0) line += `; ${notes.length} are notes, not scored: ${list(notes)}`
+  line += '.'
+  if (still.length > 0) line += ` Still missing: ${list(still)}`
+  const lines = [line]
   if (extra > 0) lines.push(`Key entries with no question: ${extra}`)
   if (sections !== chapters) lines.push(`The key has ${sections} sections, the paper has ${chapters} chapters. Check the answers.`)
   extractState.keySummary = lines
@@ -157,7 +155,7 @@ export async function findTypes(key: string) {
     (question) => !question.typeIsSure && question.picture && question.typeProbability === null,
   )
   const started = Date.now()
-  Object.assign(aiState, { started: true, running: true, skipped: [], message: '', summary: [] })
+  Object.assign(aiState, { started: true, running: true, skipped: [], message: '' })
   let queue = [...todo]
   let asked = 0
   let tokens = 0 // highest seen
@@ -183,7 +181,6 @@ export async function findTypes(key: string) {
     question.type = result.type
     if (result.type === 'number') question.labels = []
     question.typeProbability = result.probability
-    aiState.tokens[question.id] = result.tokens
     tokens = Math.max(tokens, result.tokens)
     asked++
     aiState.progress = `Asked ${asked} of ${todo.length}`
@@ -237,17 +234,5 @@ export async function findTypes(key: string) {
   }
   if (myRun !== run) return
   aiState.running = false
-
-  const manyChapters = extractState.questions.some((question) => question.chapter > 1)
-  const names = (questions: Question[]) =>
-    questions.map((question) => (manyChapters ? question.id : question.number)).join(', ') || 'none'
-  const seconds = Math.round((Date.now() - started) / 1000)
-  const answered = todo.filter((question) => question.typeProbability !== null)
-  const average = Math.round(answered.reduce((sum, { id }) => sum + aiState.tokens[id], 0) / Math.max(answered.length, 1))
   aiState.progress = ''
-  aiState.summary = [
-    `AI says number: ${names(answered.filter((question) => question.type === 'number'))}`,
-    `AI below 90%: ${names(answered.filter((question) => question.typeProbability! < THRESHOLD))}`,
-    `${todo.length} questions in ${Math.floor(seconds / 60)} min ${seconds % 60} s, ${average} tokens per picture on average`,
-  ]
 }

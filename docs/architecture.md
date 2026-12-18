@@ -1,8 +1,10 @@
 # Architecture
 
-> Built so far: the app shell (`src/main.ts` mounts `src/App.svelte`; global styles in `src/app.css`), `key` and `pdf`.
-> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8), open (#12) and PDF report (#13) are built. Separate answer key PDF (#4) is built in `extract` and `pdf`.
+> Built so far: the app shell (`src/main.ts` mounts `src/App.svelte`, which routes the screens; design tokens and base styles, look "Warm paper", in `src/app.css`, #14), `key` and `pdf`.
+> `extract` Part A (pictures, answers) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8), open (#12) and PDF report (#13) are built. Separate answer key PDF (#4) is built in `extract` and `pdf`.
 > Replace "planned" with real paths as modules get built.
+
+**Screens** (#14): Home → Preparing (key popup if answers are missing) → Choose test → Instructions → Test → Report → "New test from this paper" → Choose test. An opened JSON goes straight to Choose test.
 
 ```mermaid
 flowchart LR
@@ -23,8 +25,8 @@ flowchart LR
 | key | BYOK input, setup guide, key in memory and remembered on the device by default (can be unticked) | `src/key/` | done |
 | pdf | Pick a PDF, render its pages to JPEGs (pdf.js), keep them in memory. Decoder and font files: `public/pdfjs/`, copied by `npm install`, not in git | `src/pdf/` | done, incl. positions (#3, A1) and `readPositionsOnly` for a key PDF (#4) |
 | ai | **Only** place that calls the AI provider | `src/ai.ts` | key check, `findType` (Decision 2), `findTopics` (Flash-Lite, #7), shared `readBody` for errors: built |
-| extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts`, incl. `isKeyPage`, `readKeyFile` (#4). `addKeyFile` fills missing answers from a separate key PDF | `src/extract/` | done (#3); separate key PDF done (#4) |
-| test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11, `Timer.svelte`, `time.ts`): done |
+| extract | Questions, pictures, answers. **All** cutting and key rules: `cut.ts`, incl. `isKeyPage`, `readKeyFile` (#4). `addKeyFile` fills missing answers from a separate key PDF. `Preparing.svelte` (#14, replaces `ReadQuestions.svelte`): render, cut, key popup, automatic type run; no questions shown | `src/extract/` | done (#3); separate key PDF done (#4); Preparing done (#14) |
+| test | CBT-style test screen (#6): Choose test (`ChooseTest.svelte`, #14), instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11, `Timer.svelte`, `time.ts`): done. #14: Choose test, split Instructions, fixed-bottom layout, phone palette overlay; `StartTest.svelte` deleted |
 | report | `score.ts` (pure, Vitest), summary per chapter/part, question review, topic run (`report.svelte.ts`), topics to revise | `src/report/` | done (#7) |
 | export | `json.ts`: `toJson` / `fromJson` (pure, Vitest); `DownloadJson.svelte` (#8); `open.svelte.ts`: `openState`, `openJson` (#12, no AI calls). `reportPdf.ts`: `ascii`, `buildReportPdf` (pure, jsPDF loaded on click, Vitest); `DownloadPdf.svelte` (#13) | `src/export/` | JSON download (#8) and open (#12) done; PDF report (#13) done |
 
@@ -47,12 +49,14 @@ flowchart LR
 | `topic` | `''` after #3; filled by #7's topic run (Flash-Lite), only for questions in the test |
 | `typeProbability` | Decision 2's probability for `type` (#3, B1); null if the key settled it or not asked yet |
 
-**Key summary** (built, #4): `extractState.keySummary`: lines about the last key PDF (or its read error); cleared with the paper.
+**Key summary** (built, #4, wording #14): `extractState.keySummary`: "filled x of y missing answers; n are notes, not scored: …", or the read error; cleared with the paper.
+- Missing answer (key popup, #14) = no answer **and** no note.
 
 **Chapter names** (built): `extractState.chapterNames`, index = chapter − 1, `[]` if the page headers don't give them; `chapterName(n)` falls back to "Chapter n". #8 must save it.
 
 **Test answers** (built, `src/test/test.svelte.ts`), in memory only, in `testState`:
-- `screen`: `'off' | 'instructions' | 'test' | 'submitted'`; #7 reads answers once it is `'submitted'`.
+- `screen`: `'off' | 'preparing' | 'setup' | 'instructions' | 'test' | 'submitted'` (#14); #7 reads answers once it is `'submitted'`.
+- `minutes` (#14): the chosen time, null = no limit; `questions` + `minutes` are set by `choose()` on Choose test and kept for Back and "New test from this paper". `home()` drops the paper.
 - `startedAt`, `endsAt` (null = no limit), `endedAt`, `timeUp` (#11): set by `begin(chosen, minutes)` and `submit(timeUp)`; the report shows the time taken.
 - `questions`: the questions in the test (chosen chapters or parts of 50), same objects as in `extractState`, paper order. `responses` holds only these.
 - `responses[question.id]`: `{ answer, marked, visited }`. `answer` is a label or the number as typed, `''` if none; it counts even if `marked` (NTA). Unsaved drafts are never stored.

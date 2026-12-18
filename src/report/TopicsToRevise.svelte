@@ -42,8 +42,29 @@
 {:else if missed.length === 0}
   <p>Nothing to revise: every scored question is right.</p>
 {/if}
-<ul>
+<ul class="topics">
   {#each groups as group}
     <li><b>{group.topic || (topicState.summary ? 'No topic found' : 'No topic yet')} ({group.questions.length})</b>: {names(group.questions)}</li>
   {/each}
 </ul>
+
+<style>
+  p {
+    color: var(--muted);
+  }
+  p:empty {
+    display: none;
+  }
+  .topics {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .topics li {
+    padding: var(--space-2) var(--space-3);
+    background: var(--soft);
+    border-radius: var(--radius-s);
+  }
+</style>

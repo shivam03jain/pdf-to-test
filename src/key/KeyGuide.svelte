@@ -26,3 +26,28 @@
     </li>
   </ul>
 </details>
+
+<style>
+  details {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-3);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  ol,
+  ul {
+    padding-left: var(--space-5);
+    margin: var(--space-3) 0;
+  }
+  ul {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  li {
+    margin-bottom: var(--space-1);
+  }
+</style>

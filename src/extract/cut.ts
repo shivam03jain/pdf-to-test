@@ -154,8 +154,8 @@ export function cutQuestions(pages: PagePositions[]) {
   return questions
 }
 
-// Chapter names from the header (above y 60) of each chapter's first page: the text before the first dash,
-// such as "Kinematics – JEE Main 2019". All or nothing: [] unless every chapter gets a distinct name.
+// Chapter names from the header (above y 60) of each chapter's first page: the text before the first spaced hyphen,
+// en or em dash, such as "Kinematics – JEE Main 2019". All or nothing: [] unless every chapter gets a distinct name.
 // Index = chapter - 1. One chapter gives [].
 export function chapterNames(pages: PagePositions[], cuts: CutQuestion[]) {
   const firstPages: number[] = []
@@ -166,7 +166,7 @@ export function chapterNames(pages: PagePositions[], cuts: CutQuestion[]) {
       .toSorted((a, b) => (Math.abs(a.y - b.y) > 6 ? a.y - b.y : a.x - b.x))
       .map((word) => word.text)
       .join(' ')
-    return /[-–—]/.test(header) ? header.split(/[-–—]/)[0].trim() : ''
+    return / - |[–—]/.test(header) ? header.split(/ - |[–—]/)[0].trim() : ''
   })
   return names.every((name) => name) && new Set(names).size === names.length ? names : []
 }
@@ -213,36 +213,4 @@ export function describeQuestions(cuts: CutQuestion[]): Question[] {
       typeProbability: null,
     }
   })
-}
-
-// What the student should check, one message per line.
-export function findWarnings(questions: Question[]) {
-  const manyChapters = questions.some((question) => question.chapter > 1)
-  const name = ({ chapter, number }: Question) =>
-    manyChapters ? `chapter ${chapter}, question ${number}` : `question ${number}`
-  const warnings: string[] = []
-
-  for (const [i, question] of questions.entries()) {
-    const before = questions[i - 1]
-    if (before?.chapter === question.chapter) {
-      if (question.number !== before.number + 1) {
-        warnings.push(`Check the numbering: after ${name(before)} comes ${question.number}.`)
-      }
-    } else if (question.number !== 1) {
-      warnings.push(`Check the numbering: the first one is ${name(question)}.`)
-    }
-  }
-
-  const list = (message: string, found: Question[]) => {
-    const names = manyChapters ? found.map(name).join('; ') : found.map(({ number }) => number).join(', ')
-    if (found.length > 0) warnings.push(`${message}: ${names}`)
-  }
-  list('No picture', questions.filter(({ pieces }) => pieces === 0))
-  const noAnswer = questions.filter(({ answer, note }) => !answer && !note)
-  if (noAnswer.length > 0 && noAnswer.length === questions.length) {
-    warnings.push("No answer key found, so the test won't be scored.")
-  } else list('No answer found', noAnswer)
-  list('Note in the answer key', questions.filter(({ note }) => note))
-  list('Joined from several pieces, please check', questions.filter(({ pieces }) => pieces > 1))
-  return warnings
 }

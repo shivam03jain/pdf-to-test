@@ -7,53 +7,44 @@
 <div class="overlay">
   <div class="box">
     <h2>Submit the test?</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Section</th><th>Questions</th><th>Answered</th><th>Not Answered</th><th>Not Visited</th>
-          <th>Marked for Review</th><th>Answered & Marked for Review</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as row}
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td>{row.name}</td><td>{row.total}</td><td>{row.answered}</td><td>{row.notAnswered}</td><td>{row.notVisited}</td>
-            <td>{row.marked}</td><td>{row.answeredMarked}</td>
+            <th>Section</th><th>Questions</th><th>Answered</th><th>Not Answered</th><th>Not Visited</th>
+            <th>Marked for Review</th><th>Answered & Marked for Review</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
-    <button onclick={() => submit(false)}>Yes</button>
-    <button onclick={() => (testState.confirming = false)}>No</button>
+        </thead>
+        <tbody>
+          {#each rows as row}
+            <tr>
+              <td>{row.name}</td><td>{row.total}</td><td>{row.answered}</td><td>{row.notAnswered}</td><td>{row.notVisited}</td>
+              <td>{row.marked}</td><td>{row.answeredMarked}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    <div class="buttons">
+      <button onclick={() => (testState.confirming = false)}>No</button>
+      <button class="primary" onclick={() => submit(false)}>Yes</button>
+    </div>
   </div>
 </div>
 
 <style>
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: rgb(0 0 0 / 0.4);
+  .overlay .box {
+    max-width: min(64rem, 100%);
+  }
+  th {
+    font-size: 0.85rem;
+  }
+  .buttons {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
-  .box {
-    background: white;
-    padding: 1rem;
-    max-width: 95vw;
-    max-height: 90vh;
-    overflow: auto;
-  }
-  table {
-    border-collapse: collapse;
-    margin-bottom: 1rem;
-  }
-  th,
-  td {
-    border: 1px solid #999;
-    padding: 0.25rem 0.5rem;
-  }
-  button {
-    padding: 0.5rem 1.5rem;
+  .buttons button {
+    min-width: 6rem;
   }
 </style>

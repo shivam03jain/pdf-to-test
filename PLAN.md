@@ -50,7 +50,7 @@ flowchart LR
 | 11 | Timer: student enters the minutes (default 2.4 min per question, or no limit); countdown top right, red in the last 5 min, submits at zero ([plan](docs/features/timer_implementation.md)) | Exam feel | L | 0.5d | ₹0 | done (2026-12-18) |
 | 12 | Re-upload JSON to retake, or see the last report ([plan](docs/features/json_upload_implementation.md)) | Saves AI quota | L | 0.5d | ₹0 | done (2026-12-18) |
 | 13 | Report as a generated PDF, with the question pictures ([plan](docs/features/pdf_report_implementation.md)) | Share and print | M | 1d | ₹0 | done (2026-12-19) |
-| 14 | Polish the UI and other small fixes (user, 2026-12-18), incl. a back button on the report (#12) | The UI looks basic | L | 1d | ₹0 | todo |
+| 14 | Polish the UI and other small fixes (user, 2026-12-18/19): automatic type run, no questions before the test, key required, Choose test screen, fixed-bottom test layout, PDF tables, warm look ([plan](docs/features/ui_polish_implementation.md)) | The UI looks basic | L | 1–2d | ₹0 | done (2026-12-19) |
 
 **Estimate: 11–13 days, against a 14-day deadline. Little slack.**
 

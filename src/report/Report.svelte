@@ -8,7 +8,7 @@
   import DownloadJson from '../export/DownloadJson.svelte'
   import DownloadPdf from '../export/DownloadPdf.svelte'
   import { openState } from '../export/open.svelte'
-  import { judge } from './score'
+  import { judge, tally } from './score'
   import { duration } from '../test/time'
 
   // Answers can't change after Submit, so the results are worked out once.
@@ -16,6 +16,7 @@
     testState.questions.map((question) => [question.id, judge(question.answer, testState.responses[question.id].answer)]),
   )
   let onlyMissed = $state(false)
+  const total = tally(testState.questions.map(({ id }) => results[id]))
 
   const attempt = {
     questionIds: testState.questions.map(({ id }) => id),
@@ -33,23 +34,80 @@
 
 <main>
   <h1>Report</h1>
-  <p>
-    Time taken: {duration(testState.endedAt - testState.startedAt)}{testState.endsAt === null
-      ? ''
-      : ` of ${duration(testState.endsAt - testState.startedAt)}`}
-  </p>
-  {#if testState.timeUp}
-    <p>Time's up: the test was submitted automatically.</p>
-  {/if}
-  <DownloadJson {attempt} disabled={topicState.running} />
-  <DownloadPdf {results} {onlyMissed} disabled={topicState.running} />
-  <ReportSummary {results} />
-  <TopicsToRevise {results} />
-  <h2>Questions</h2>
-  <label><input type="checkbox" bind:checked={onlyMissed} /> Only wrong and unattempted</label>
+  <section class="card score">
+    <div>
+      <div class="muted">Marks</div>
+      <div class="marks">{total.marks} <span class="muted">/ {total.maxMarks}</span></div>
+    </div>
+    <div>
+      <p>
+        Time taken: {duration(testState.endedAt - testState.startedAt)}{testState.endsAt === null
+          ? ''
+          : ` of ${duration(testState.endsAt - testState.startedAt)}`}
+      </p>
+      {#if testState.timeUp}
+        <p>Time's up: the test was submitted automatically.</p>
+      {/if}
+    </div>
+  </section>
+  <div class="buttons">
+    <button class="primary" onclick={() => (testState.screen = 'setup')} disabled={topicState.running}>New test from this paper</button>
+    <DownloadJson {attempt} disabled={topicState.running} />
+    <DownloadPdf {results} {onlyMissed} disabled={topicState.running} />
+  </div>
+  <section class="card">
+    <h2>Summary</h2>
+    <ReportSummary {results} />
+  </section>
+  <section class="card">
+    <TopicsToRevise {results} />
+  </section>
+  <div class="questions-head">
+    <h2>Questions</h2>
+    <label><input type="checkbox" bind:checked={onlyMissed} /> Only wrong and unattempted</label>
+  </div>
   {#each testState.questions as question (question.id)}
     {#if !onlyMissed || results[question.id] === 'wrong' || results[question.id] === 'unattempted'}
       <QuestionReview {question} result={results[question.id]} />
     {/if}
   {/each}
 </main>
+
+<style>
+  .score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .score p {
+    margin: 0;
+  }
+  .marks {
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .marks span {
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .questions-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 var(--space-3);
+  }
+  .questions-head h2 {
+    margin: 0;
+  }
+</style>

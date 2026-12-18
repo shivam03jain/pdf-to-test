@@ -23,8 +23,9 @@
   span {
     font-variant-numeric: tabular-nums;
     font-weight: bold;
+    font-size: 1.75em; /* of the header slot: 1.75rem, smaller on phones */
   }
   .red {
-    color: #ffb3b3;
+    color: var(--wrong);
   }
 </style>
