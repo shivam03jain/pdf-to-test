@@ -48,3 +48,4 @@ Node comes from nvm. If `npm` isn't found, run `. ~/.nvm/nvm.sh` first.
 - `npm run check`: type-check Svelte and TypeScript
 - `npm run build`: production build into `dist/`
 - `npm test`: Vitest tests (scoring logic, `src/report/score.test.ts`)
+- Publishing: a push to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml` (base path `/pdf-to-test/`, so `npm run dev` serves at `/pdf-to-test/` too)
