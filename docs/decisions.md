@@ -60,3 +60,7 @@ Newest at the bottom. If a decision is reversed, add a new row; don't delete the
 | 2026-12-18 | Topic run start (#7) | Automatic when the report opens; Try again on failure | No extra click; 2 to 5 requests per test | A "Find topics" button |
 | 2026-12-18 | Picture detail for topics (#7) | `MEDIA_RESOLUTION_LOW` (280 tokens per picture), confirmed by a user check | 4× fewer tokens than default; low worked for Decision 2 | Default (1,120 tokens) |
 | 2026-12-18 | Features #5 (merge topic names) and #9 (review and edit) | Dropped (user) | Less to build; #7 keeps topic names consistent, #6 can switch the type | Building them |
+| 2026-12-18 | Test time (#11) | Student enters minutes (1 to 999) on Instructions; default chosen questions × 2.4 min (NTA 180 min / 75), rounded to 5 | Real exam pace, still adjustable | Fixed time, 2 or 1 min per question |
+| 2026-12-18 | No time limit (#11) | Allowed by a checkbox; the clock counts up, never submits | Practice without pressure; time taken still reported | Time always required |
+| 2026-12-18 | End warning (#11) | Red clock in the last 5 min, no popup | NTA's behaviour isn't documented; least intrusive | One-time popup at 5 min |
+| 2026-12-18 | Clock source (#11) | Stored end time vs `Date.now()`, auto-submit through the same `submit` as Submit → Yes | No drift in hidden tabs; one submit path | Counting ticks |

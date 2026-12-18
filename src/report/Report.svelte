@@ -6,6 +6,7 @@
   import TopicsToRevise from './TopicsToRevise.svelte'
   import { findAllTopics } from './report.svelte'
   import { judge } from './score'
+  import { duration } from '../test/time'
 
   // Answers can't change after Submit, so the results are worked out once.
   const results = Object.fromEntries(
@@ -19,6 +20,14 @@
 
 <main>
   <h1>Report</h1>
+  <p>
+    Time taken: {duration(testState.endedAt - testState.startedAt)}{testState.endsAt === null
+      ? ''
+      : ` of ${duration(testState.endsAt - testState.startedAt)}`}
+  </p>
+  {#if testState.timeUp}
+    <p>Time's up: the test was submitted automatically.</p>
+  {/if}
   <ReportSummary {results} />
   <TopicsToRevise {results} />
   <h2>Questions</h2>

@@ -24,7 +24,7 @@ flowchart LR
 | pdf | Pick a PDF, render its pages to JPEGs (pdf.js), keep them in memory. Decoder and font files: `public/pdfjs/`, copied by `npm install`, not in git | `src/pdf/` | done, incl. positions (#3, A1) |
 | ai | **Only** place that calls the AI provider | `src/ai.ts` | key check, `findType` (Decision 2), `findTopics` (Flash-Lite, #7), shared `readBody` for errors: built |
 | extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts` | `src/extract/` | done (#3) |
-| test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11) todo |
+| test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11, `Timer.svelte`, `time.ts`): done |
 | report | `score.ts` (pure, Vitest), summary per chapter/part, question review, topic run (`report.svelte.ts`), topics to revise | `src/report/` | done (#7) |
 | export | JSON download/upload, PDF report | planned | todo |
 
@@ -51,6 +51,7 @@ flowchart LR
 
 **Test answers** (built, `src/test/test.svelte.ts`), in memory only, in `testState`:
 - `screen`: `'off' | 'instructions' | 'test' | 'submitted'`; #7 reads answers once it is `'submitted'`.
+- `startedAt`, `endsAt` (null = no limit), `endedAt`, `timeUp` (#11): set by `begin(chosen, minutes)` and `submit(timeUp)`; the report shows the time taken.
 - `questions`: the questions in the test (chosen chapters or parts of 50), same objects as in `extractState`, paper order. `responses` holds only these.
 - `responses[question.id]`: `{ answer, marked, visited }`. `answer` is a label or the number as typed, `''` if none; it counts even if `marked` (NTA). Unsaved drafts are never stored.
 - The switch link changes `question.type` and `labels` in `extractState`.

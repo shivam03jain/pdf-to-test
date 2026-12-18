@@ -17,6 +17,10 @@ export const testState = $state({
   draft: '', // what the input shows; saved only by Save & Next or Mark for Review & Next
   confirming: false, // submit summary open
   responses: {} as Record<string, Response>, // by question id; filled for every question in the test at begin
+  startedAt: 0, // Date.now() at "I am ready to begin"
+  endsAt: null as number | null, // startedAt + minutes; null = no time limit
+  endedAt: 0, // Date.now() at submit
+  timeUp: false, // true if the timer submitted
 })
 
 // What the student can choose: chapters, or parts of 50 if the paper has one chapter.
@@ -41,13 +45,21 @@ export function start() {
   Object.assign(testState, { questions: [], responses: {}, current: 0, draft: '', confirming: false, screen: 'instructions' })
 }
 
-export function begin(chosen: Group[]) {
+export function begin(chosen: Group[], minutes: number | null) {
+  testState.startedAt = Date.now()
+  testState.endsAt = minutes === null ? null : testState.startedAt + minutes * 60_000
   testState.questions = chosen.flatMap((group) => group.questions)
   testState.responses = Object.fromEntries(
     testState.questions.map(({ id }) => [id, { answer: '', marked: false, visited: false }]),
   )
   testState.screen = 'test'
   go(0)
+}
+
+// Submit -> Yes (timeUp false) and the timer at zero (true). The unsaved draft is dropped (NTA).
+export function submit(timeUp: boolean) {
+  const endedAt = timeUp ? testState.endsAt! : Date.now() // a late tick in a hidden tab doesn't add time
+  Object.assign(testState, { confirming: false, screen: 'submitted', endedAt, timeUp })
 }
 
 // Opens question i without saving the current draft.

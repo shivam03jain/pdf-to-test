@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chosenGroups, counts, testState } from './test.svelte'
+  import { chosenGroups, counts, submit, testState } from './test.svelte'
 
   const rows = chosenGroups().map((group) => ({ name: group.name, total: group.questions.length, ...counts(group.questions) }))
 </script>
@@ -23,7 +23,7 @@
         {/each}
       </tbody>
     </table>
-    <button onclick={() => Object.assign(testState, { confirming: false, screen: 'submitted' })}>Yes</button>
+    <button onclick={() => submit(false)}>Yes</button>
     <button onclick={() => (testState.confirming = false)}>No</button>
   </div>
 </div>

@@ -4,6 +4,7 @@
   import Palette from './Palette.svelte'
   import QuestionView from './QuestionView.svelte'
   import SubmitSummary from './SubmitSummary.svelte'
+  import Timer from './Timer.svelte'
   import { chosenGroups, go, testState } from './test.svelte'
 
   const question = $derived(testState.questions[testState.current])
@@ -14,7 +15,7 @@
 <div class="test">
   <header>
     <b>PDF to Test</b>
-    <div class="timer"><!-- the timer (#11) goes here --></div>
+    <div class="timer"><Timer /></div>
   </header>
   {#if sections.length > 1}
     <nav>
