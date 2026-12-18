@@ -57,16 +57,38 @@ export async function renderPages(file: File) {
       page.cleanup()
     }
   } catch (error) {
-    if (error instanceof InvalidPDFException) {
-      throw new Error("This file isn't a PDF, or it's damaged. Choose another file.")
-    }
-    if (error instanceof PasswordException) {
-      throw new Error('This PDF is password-protected. Remove the password and try again.')
-    }
-    throw new Error("Couldn't read this PDF. Choose another file.")
+    throw readError(error)
   } finally {
     await task?.destroy()
   }
+}
+
+// Only the words and pictures of each page, no images: for a separate answer key PDF.
+// Throws the same messages as renderPages.
+export async function readPositionsOnly(file: File) {
+  let task: PDFDocumentLoadingTask | undefined
+  try {
+    task = getDocument({ data: await file.arrayBuffer(), wasmUrl: `${FILES}wasm/`, standardFontDataUrl: `${FILES}standard_fonts/` })
+    const pdf = await task.promise
+    const pages: PagePositions[] = []
+    for (let number = 1; number <= pdf.numPages; number++) {
+      const page = await pdf.getPage(number)
+      pages.push(await readPositions(page))
+      page.cleanup()
+    }
+    return pages
+  } catch (error) {
+    throw readError(error)
+  } finally {
+    await task?.destroy()
+  }
+}
+
+// A message for the user about a PDF that can't be read.
+function readError(error: unknown) {
+  if (error instanceof InvalidPDFException) return new Error("This file isn't a PDF, or it's damaged. Choose another file.")
+  if (error instanceof PasswordException) return new Error('This PDF is password-protected. Remove the password and try again.')
+  return new Error("Couldn't read this PDF. Choose another file.")
 }
 
 // Where the words and embedded pictures are on the page. Page width = 1000, top left corner = 0, 0.

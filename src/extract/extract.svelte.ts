@@ -1,10 +1,11 @@
 import { Blocked, findType, REQUESTS_PER_MINUTE, TOKENS_PER_MINUTE, TryLater } from '../ai'
-import { pdfState } from '../pdf/pdf.svelte'
-import { chapterNames, cutQuestions, describeQuestions, findWarnings, type CutQuestion } from './cut'
+import { pdfState, readPositionsOnly } from '../pdf/pdf.svelte'
+import { chapterNames, cutQuestions, describeQuestions, findWarnings, readKeyFile, type CutQuestion } from './cut'
 import type { Question } from './question'
 
 // Shared by every component that imports it. message is only set if the PDF can't be cut.
 // chapterNames: index = chapter - 1; [] if the headers don't give them. name: the PDF's file name without ".pdf".
+// keySummary: lines about the last answer key PDF added (#4).
 export const extractState = $state({
   name: '',
   questions: [] as Question[],
@@ -12,6 +13,7 @@ export const extractState = $state({
   warnings: [] as string[],
   message: '',
   chapterNames: [] as string[],
+  keySummary: [] as string[],
 })
 
 export const chapterName = (chapter: number) => extractState.chapterNames[chapter - 1] ?? `Chapter ${chapter}`
@@ -30,6 +32,7 @@ export const aiState = $state({
   tokens: {} as Record<string, number>,
 })
 let run = 0 // goes up when a new PDF is chosen, so an old run stops
+let cuts: CutQuestion[] = [] // of the current PDF, so an answer key PDF can be added
 
 export function clearQuestions() {
   run++
@@ -41,11 +44,13 @@ export function clearQuestions() {
   extractState.message = ''
   extractState.chapterNames = []
   extractState.name = ''
+  extractState.keySummary = []
+  cuts = []
 }
 
 // Finds the questions in the rendered pages and cuts out their pictures, adding them one by one.
 export async function extractQuestions() {
-  const cuts = cutQuestions(pdfState.pages.map((page) => page.positions))
+  cuts = cutQuestions(pdfState.pages.map((page) => page.positions))
   const withPicture = cuts.filter((cut) => cut.pieces.length > 0).length
   if (withPicture === 0 || withPicture < cuts.length / 2) {
     extractState.message =
@@ -76,6 +81,42 @@ export async function extractQuestions() {
     extractState.questions.push(question)
   }
   pageImage?.close()
+}
+
+// Fills the answers the question PDF doesn't have from a separate answer key PDF; the paper's own key wins.
+// Then the key settles the types again, as for a PDF with its key inside. Only before the type run.
+// Throws a message for the user if the file can't be read.
+export async function addKeyFile(file: File) {
+  const myRun = run
+  const key = readKeyFile(await readPositionsOnly(file))
+  if (myRun !== run) return
+  if (key.size === 0) {
+    extractState.keySummary = ['No answer key found in this PDF.']
+    return
+  }
+  const missing = cuts.filter((cut) => !cut.printed)
+  for (const cut of missing) cut.printed = key.get(`${cut.chapter}-${cut.number}`) ?? ''
+  const described = describeQuestions(cuts)
+  for (const [i, question] of extractState.questions.entries()) {
+    const { type, typeIsSure, labels, answer, note } = described[i]
+    Object.assign(question, { type, typeIsSure, labels, answer, note })
+  }
+  extractState.warnings = findWarnings(extractState.questions)
+
+  const chapters = new Set(cuts.map((cut) => cut.chapter)).size
+  const ids = new Set(cuts.map((cut) => `${cut.chapter}-${cut.number}`))
+  const sections = new Set([...key.keys()].map((id) => id.split('-')[0])).size
+  const extra = [...key.keys()].filter((id) => !ids.has(id)).length
+  const still = missing.filter((cut) => !cut.printed)
+  const name = (cut: CutQuestion) => (chapters > 1 ? `chapter ${cut.chapter}, question ${cut.number}` : cut.number)
+  const lines = [`Answer key: found ${missing.length - still.length} of ${missing.length} missing answers.`]
+  if (still.length > 0) {
+    const more = still.length > 10 ? ` and ${still.length - 10} more` : ''
+    lines[0] += ` Still missing: ${still.slice(0, 10).map(name).join(chapters > 1 ? '; ' : ', ')}${more}`
+  }
+  if (extra > 0) lines.push(`Key entries with no question: ${extra}`)
+  if (sections !== chapters) lines.push(`The key has ${sections} sections, the paper has ${chapters} chapters. Check the answers.`)
+  extractState.keySummary = lines
 }
 
 // Draws the pieces below each other as one JPEG. Returns null if there are none.

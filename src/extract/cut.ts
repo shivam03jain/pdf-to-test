@@ -70,6 +70,28 @@ function cellText(cell: Word[]) {
   return kept.map((word) => word.text).join(' ')
 }
 
+// An answer key page: says "answer key" and isn't an index or a question page. words: body only, joined.
+export function isKeyPage(words: Word[]) {
+  const allText = words.map((word) => word.text).join(' ').toUpperCase()
+  return /ANSWER\s*KEY/.test(allText) && !/INDEX|CHAPTERS|QUESTION/.test(allText)
+}
+
+// Reads a separate answer key PDF: question id ("chapter-number") -> answer as printed.
+// A key page whose smallest number is 1 starts the next chapter's key; other pages continue it.
+export function readKeyFile(pages: PagePositions[]) {
+  const answers = new Map<string, string>()
+  let section = 0
+  for (const page of pages) {
+    const words = joinTouching(page.words.filter((box) => box.y > 60 && box.y < page.height * 0.965))
+    if (!isKeyPage(words)) continue
+    const key = readKey(words)
+    if (key.size === 0) continue
+    if (section === 0 || Math.min(...key.keys()) === 1) section++
+    for (const [number, printed] of key) answers.set(`${section}-${number}`, printed)
+  }
+  return answers
+}
+
 export function cutQuestions(pages: PagePositions[]) {
   const questions: CutQuestion[] = []
   let chapter = 0
@@ -82,7 +104,7 @@ export function cutQuestions(pages: PagePositions[]) {
     const allText = words.map((word) => word.text).join(' ').toUpperCase()
 
     if (/FILL\s+YOUR/.test(allText)) continue // empty table for the student
-    if (/ANSWER\s*KEY/.test(allText) && !/INDEX|CHAPTERS|QUESTION/.test(allText)) {
+    if (isKeyPage(words)) {
       const key = readKey(words)
       for (const question of questions) {
         if (question.chapter === chapter) question.printed ||= key.get(question.number) ?? ''
@@ -216,7 +238,10 @@ export function findWarnings(questions: Question[]) {
     if (found.length > 0) warnings.push(`${message}: ${names}`)
   }
   list('No picture', questions.filter(({ pieces }) => pieces === 0))
-  list('No answer found', questions.filter(({ answer, note }) => !answer && !note))
+  const noAnswer = questions.filter(({ answer, note }) => !answer && !note)
+  if (noAnswer.length > 0 && noAnswer.length === questions.length) {
+    warnings.push("No answer key found, so the test won't be scored.")
+  } else list('No answer found', noAnswer)
   list('Note in the answer key', questions.filter(({ note }) => note))
   list('Joined from several pieces, please check', questions.filter(({ pieces }) => pieces > 1))
   return warnings

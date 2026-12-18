@@ -71,3 +71,7 @@ Newest at the bottom. If a decision is reversed, add a new row; don't delete the
 | 2026-12-18 | Opening a saved JSON (#12) | Separate "Open saved test (.json)" input, shown without a key | Works with no key; PDF path untouched | One input for .pdf and .json |
 | 2026-12-18 | Topics for an opened JSON (#12) | "Find topics for N questions (k AI requests)" button, never automatic; one-line note without a key | No AI call without the user knowing (CLAUDE.md) | Automatic run as for PDFs; no topics |
 | 2026-12-18 | Saved attempt (#12) | "See last report" restores the attempt and opens the report | About 10 lines; the saved attempt gets used | Retake only |
+| 2026-12-18 | When a separate key PDF is allowed (#4) | After cutting, before the type run, only if answers are missing; for PDFs, not opened JSONs | No AI types to merge; never shown when the paper has its key | Also after the type run (merging code) |
+| 2026-12-18 | Paper key vs key PDF (#4) | Paper's own key wins; key PDF fills gaps only | No conflict handling | Key PDF replaces all |
+| 2026-12-18 | Matching a key PDF (#4) | Same `isKeyPage` / `readKey` rules; a key page starting at 1 starts a new section, section k = chapter k | One tuned rule; matched all 3 split samples | Relaxed key-page rule for key PDFs (Q4, later if needed) |
+| 2026-12-18 | No answer key at all (#4) | One line instead of listing every question | Readable; test still runs, report shows "Not scored" | Long "No answer found" list |

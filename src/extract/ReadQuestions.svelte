@@ -5,7 +5,7 @@
   import DownloadJson from '../export/DownloadJson.svelte'
   import { openState } from '../export/open.svelte'
   import { showReport } from '../test/test.svelte'
-  import { aiState, chapterName, extractState, findTypes, THRESHOLD } from './extract.svelte'
+  import { addKeyFile, aiState, chapterName, extractState, findTypes, THRESHOLD } from './extract.svelte'
 
   const manyChapters = $derived(extractState.questions.some((question) => question.chapter > 1))
   // Questions the AI still has to answer.
@@ -21,6 +21,24 @@
   const guessed = $derived(
     names(extractState.questions.filter((question) => question.typeProbability !== null && question.typeProbability < THRESHOLD)),
   )
+  // A separate answer key PDF (#4): only for a PDF with missing answers, before the type run.
+  const canAddKey = $derived(
+    !openState.fromFile && !aiState.started && extractState.questions.some(({ answer, note }) => !answer && !note),
+  )
+  let readingKey = $state(false)
+
+  async function chooseKey(event: Event & { currentTarget: HTMLInputElement }) {
+    const file = event.currentTarget.files?.[0]
+    if (!file) return
+    extractState.keySummary = []
+    readingKey = true
+    try {
+      await addKeyFile(file)
+    } catch (error) {
+      extractState.keySummary = [(error as Error).message]
+    }
+    readingKey = false
+  }
   const skipped = $derived(names(extractState.questions.filter((question) => aiState.skipped.includes(question.id))))
 </script>
 
@@ -33,7 +51,19 @@
   {#each extractState.warnings as warning}
     <p>{warning}</p>
   {/each}
-  {#if notDone > 0 && !aiState.started && keyState.value}
+  {#if canAddKey}
+    <label>
+      Answer key PDF (optional)
+      <input type="file" accept=".pdf" onchange={chooseKey} disabled={readingKey} />
+    </label>
+  {/if}
+  {#if readingKey}
+    <p>Reading the answer key...</p>
+  {/if}
+  {#each extractState.keySummary as line}
+    <p>{line}</p>
+  {/each}
+  {#if notDone > 0 && !aiState.started && !readingKey && keyState.value}
     <button onclick={() => findTypes(keyState.value)}>Find question types ({notDone} AI requests)</button>
   {/if}
   <p>{aiState.progress}</p>

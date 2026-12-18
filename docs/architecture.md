@@ -1,7 +1,7 @@
 # Architecture
 
 > Built so far: the app shell (`src/main.ts` mounts `src/App.svelte`; global styles in `src/app.css`), `key` and `pdf`.
-> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8) and open (#12) are built.
+> `extract` Part A (pictures, answers, warnings) is built; the AI part (type, Decision 2) is built too. `report` (#7) is built: score and topics (Flash-Lite). `export` JSON download (#8) and open (#12) are built. Separate answer key PDF (#4) is built in `extract` and `pdf`.
 > Replace "planned" with real paths as modules get built.
 
 ```mermaid
@@ -21,9 +21,9 @@ flowchart LR
 | Module | Responsibility | Path | Status |
 |---|---|---|---|
 | key | BYOK input, setup guide, key in memory and remembered on the device by default (can be unticked) | `src/key/` | done |
-| pdf | Pick a PDF, render its pages to JPEGs (pdf.js), keep them in memory. Decoder and font files: `public/pdfjs/`, copied by `npm install`, not in git | `src/pdf/` | done, incl. positions (#3, A1) |
+| pdf | Pick a PDF, render its pages to JPEGs (pdf.js), keep them in memory. Decoder and font files: `public/pdfjs/`, copied by `npm install`, not in git | `src/pdf/` | done, incl. positions (#3, A1) and `readPositionsOnly` for a key PDF (#4) |
 | ai | **Only** place that calls the AI provider | `src/ai.ts` | key check, `findType` (Decision 2), `findTopics` (Flash-Lite, #7), shared `readBody` for errors: built |
-| extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts` | `src/extract/` | done (#3) |
+| extract | Questions, pictures, answers, warnings. **All** cutting and key rules: `cut.ts`, incl. `isKeyPage`, `readKeyFile` (#4). `addKeyFile` fills missing answers from a separate key PDF | `src/extract/` | done (#3); separate key PDF done (#4) |
 | test | CBT-style test screen (#6): instructions, question, keypad, palette, submit summary. Timer: #11 | `src/test/` | done (#6). Timer (#11, `Timer.svelte`, `time.ts`): done |
 | report | `score.ts` (pure, Vitest), summary per chapter/part, question review, topic run (`report.svelte.ts`), topics to revise | `src/report/` | done (#7) |
 | export | `json.ts`: `toJson` / `fromJson` (pure, Vitest); `DownloadJson.svelte` (#8); `open.svelte.ts`: `openState`, `openJson` (#12, no AI calls). PDF report (#13) | `src/export/` | JSON download (#8) and open (#12) done; PDF todo |
@@ -46,6 +46,8 @@ flowchart LR
 | `answer`, `note` | `answer` is `''` if the key has no usable one (not scored); `note` is the key's remark |
 | `topic` | `''` after #3; filled by #7's topic run (Flash-Lite), only for questions in the test |
 | `typeProbability` | Decision 2's probability for `type` (#3, B1); null if the key settled it or not asked yet |
+
+**Key summary** (built, #4): `extractState.keySummary`: lines about the last key PDF (or its read error); cleared with the paper.
 
 **Chapter names** (built): `extractState.chapterNames`, index = chapter − 1, `[]` if the page headers don't give them; `chapterName(n)` falls back to "Chapter n". #8 must save it.
 

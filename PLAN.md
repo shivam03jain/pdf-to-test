@@ -43,7 +43,7 @@ flowchart LR
 | 2 | Upload PDF and render pages | Input | L | 0.5d | ₹0 | done |
 | 3 | Questions as pictures cut from the PDF, with answers; AI (Gemini Decision 2) adds the type where the key can't | Looks like the original, nothing misread | **H** | 3–4d | ₹0 (one request per unsure question, 0 to 168 per paper) | done (2026-12-18) |
 | 3a | Crop diagrams | Part of the question picture now | – | – | – | dropped, covered by #3 |
-| 4 | Answer key in a **separate** PDF (same PDF: done in #3) | Auto checking | L | 0.5d | ₹0 | todo |
+| 4 | Answer key in a **separate** PDF (same PDF: done in #3) ([plan](docs/features/answer_key_pdf_implementation.md)) | Auto checking | L | 0.5d | ₹0 | done (2026-12-19) |
 | 6 | Test-taking UI, close to NTA's CBT: picture, then buttons or an on-screen number keypad, with a "switch to number / options" link; palette, chapter tabs, Submit summary ([plan](docs/features/test_ui_implementation.md)) | Core product | L | 1–2d | ₹0 | done (2026-12-18) |
 | 7 | Scoring and report; finds topics with Flash-Lite (moved from #3 on 2026-12-18) ([plan](docs/features/scoring_report_implementation.md)) | Main goal | L | 1d | ₹0 (2 to 5 requests per test) | done (2026-12-18) |
 | 8 | Download data (JSON), with the pictures (about 12–26 MB per paper, not shrunk) ([plan](docs/features/json_download_implementation.md)) | Replaces history | L | 0.5d | ₹0 | done (2026-12-18) |
